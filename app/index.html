@@ -37,7 +37,7 @@ html[data-pm-splash="off"] #pmSplash { display: none; }
 <script>/* Startbild (Freigabe R3): zaehlt echten Fortschritt (geladene Skripte, DOM, gesicherter Stand, Schriften, erstes Bild), meldet der Exe Thema und "bereit".
    Ablauf: app.js ruft PMSplash.mark('state'|'fonts'|'frame') und danach PMSplash.ready(); errlog.js ruft PMSplash.fail(), wenn die Oberflaeche nicht startet. Ohne Startbild (?wp=1, ?nosplash=1) gilt dasselbe Bereit-Signal. */
 (function () {
-  var d = document, de = d.documentElement, w = window, N = 193, DOTS = 12;   /* N = Zahl der <script src> in index.html (tests/splash.test.js prueft sie) */
+  var d = document, de = d.documentElement, w = window, N = 195, DOTS = 12;   /* N = Zahl der <script src> in index.html (tests/splash.test.js prueft sie) */
   var bridge = null; try { bridge = w.chrome && w.chrome.webview ? w.chrome.webview : null; } catch (e) { /* ignore */ }
   function post(m) { try { if (bridge) bridge.postMessage(m); } catch (e) { /* ignore */ } }
   var lastTheme = '';
@@ -353,6 +353,8 @@ html[data-pm-splash="off"] #pmSplash { display: none; }
 <script src="makecandlemoth.js"></script>
 <script src="maketreemoth.js"></script>
 <script src="makescene24.js"></script>
+<script src="makeform.js"></script>
+<script src="makescene25.js"></script>
 <script src="glyphs.js"></script>
 <script src="linie.js"></script>
 <script src="material.js"></script>

@@ -12,6 +12,17 @@ cd peppermoth
 npm start        # http://localhost:8765, reload the page after a change
 ```
 
+## Cut a film
+
+A demo film is a list of cuts: which body, which look, how many frames. [demos/README.md](demos/README.md) explains it with a complete example. You don't have to touch the app for this.
+
+## Add an abstract body
+
+1. In [`app/makeform.js`](app/makeform.js), write a distance function: for a point in space, how far away is the surface? The existing ones are one or two lines each. Add yours to `map()` below the last one, with the next number: `if(F==12){ … }`.
+2. Add its id and name to the end of `FORMS`, in the same order.
+3. Use the loop phase as `T*ph` times a **whole number**. Then the end of the loop meets the start.
+4. Look at it: open `http://localhost:8765/?scene=punktkoerper` and pick your body in the panel.
+
 ## Add a scene
 
 A scene has two parts: a **generator** that draws, and an entry that gives it a name and a look.

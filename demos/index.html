@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peppermoth demos: five films made of dots, lines and characters</title>
+<meta name="description" content="Short, fast, abstract films. Every frame was rendered by Peppermoth, the free dither, halftone and ASCII studio.">
+<style>
+@font-face { font-family: "PM Display"; src: url(../pm-display.woff2) format("woff2"), url(../app/pm-display.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "PM Mono"; src: url(../pm-mono.woff2) format("woff2"), url(../app/pm-mono.woff2) format("woff2"); font-display: swap }
+:root { --k: #0b0a09; --b: #efeae0; --r: #ff3b1f }
+* { box-sizing: border-box; margin: 0 }
+html { background: var(--k); color: var(--b); font: 400 16px/1.5 "PM Mono", ui-monospace, monospace; -webkit-text-size-adjust: 100% }
+a { color: inherit } a:focus-visible, button:focus-visible, video:focus-visible { outline: 3px solid var(--r); outline-offset: -3px }
+.film { position: relative; display: block; overflow: hidden; background: #000 }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover }
+.main video { height: 100svh; aspect-ratio: auto }
+.film button { position: absolute; left: 0; bottom: 0; min-height: 48px; padding: 0 18px; border: 0; background: var(--k); color: var(--b); font: inherit; cursor: pointer }
+.film button:hover, .film button[aria-pressed=true] { background: var(--r); color: var(--k) }
+.two { display: grid; grid-template-columns: 1fr 1fr }
+h1, h2 { font-family: "PM Display", Impact, sans-serif; font-weight: 400; line-height: .84; letter-spacing: -.01em; text-transform: uppercase }
+h1 { font-size: 15.2vw; padding: 5vw 2vw 3vw }
+h2 { font-size: clamp(56px, 11vw, 190px) }
+.say { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 2vw 7vw } .say p { max-width: 46ch }
+.live { background: var(--b); color: var(--k); padding: 6vw 0 0 } .live h2, .live > p { padding: 0 2vw } .live > p { max-width: 60ch; margin: 20px 0 40px }
+.wall { display: grid; grid-template-columns: repeat(4, 1fr) }
+.wall a { position: relative; display: block; overflow: hidden; background: #000 } .wall img { display: block; width: 100%; height: auto }
+.wall span { position: absolute; left: 0; bottom: 0; padding: 6px 12px; background: var(--k); color: var(--b); font-size: 14px }
+.wall a:hover span, .wall a:focus-visible span { background: var(--r); color: var(--k) }
+.make { background: var(--r); color: var(--k); padding: 6vw 2vw 5vw } .make .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 32px }
+.make > .cols > * { min-width: 0 } .make p { max-width: 52ch; margin-bottom: 16px } pre { overflow-x: auto; background: var(--k); color: var(--b); padding: 20px; font: inherit; font-size: 14px }
+.go { display: inline-flex; align-items: center; min-height: 56px; padding: 0 24px; background: var(--k); color: var(--b); text-decoration: none } .go:hover { background: var(--b); color: var(--k) }
+@media (max-width: 760px) { .main video { height: auto; aspect-ratio: 16/9 } .two, .say, .make .cols { grid-template-columns: 1fr } .wall { grid-template-columns: 1fr 1fr } .wall span { font-size: 13px; padding: 4px 8px } }
+</style>
+</head>
+<body>
+<main>
+<div class="film main"><video src="media/cuts.mp4" poster="media/cuts.jpg" muted loop playsinline preload="metadata" aria-label="CUTS, 20 seconds: abstract bodies in fast cuts through halftone, dither and characters"></video><button type="button" aria-pressed="false">Sound on</button></div>
+<h1>Peppermoth</h1>
+<div class="say"><p>Five films, cut to 150 beats per minute. No footage and no stock: a formula draws the bodies, and Peppermoth turns them into dots, lines, pixels and characters.</p><p>The films cut fast and contain flashing pictures. If you have reduced motion switched on, nothing plays until you press play.</p></div>
+<div class="two">
+<div class="film"><video src="media/match.mp4" poster="media/match.jpg" muted loop playsinline preload="none" aria-label="MATCH: one knot turns, the raster changes five times a second"></video><button type="button" aria-pressed="false">Match</button></div>
+<div class="film"><video src="media/tunnel.mp4" poster="media/tunnel.jpg" muted loop playsinline preload="none" aria-label="TUNNEL: a flight through a new raster on every beat"></video><button type="button" aria-pressed="false">Tunnel</button></div>
+<div class="film"><video src="media/pulse.mp4" poster="media/pulse.jpg" muted loop playsinline preload="none" aria-label="PULSE: dots explode on the beat and shrink back into a body"></video><button type="button" aria-pressed="false">Pulse</button></div>
+<div class="film"><video src="media/type.mp4" poster="media/type.jpg" muted loop playsinline preload="none" aria-label="TYPE: bodies made only of characters"></video><button type="button" aria-pressed="false">Type</button></div>
+</div>
+<section class="live"><h2>Now move it yourself</h2><p>Each picture opens as a running loop in the studio. Change the body, the raster or the colors, then export it as video, GIF or PNG.</p>
+<div class="wall" id="wall"></div></section>
+<section class="make"><h2>Cut your own</h2><div class="cols"><div><p>A film is a list of cuts in <a href="https://github.com/clean09/peppermoth/blob/main/demos/films.js">demos/films.js</a>. Pick a body, a look and a length. One command writes the sound, a second one renders the clips through the real app and cuts them.</p><p><a class="go" href="https://github.com/clean09/peppermoth/tree/main/demos">Read how, and add your film</a></p></div>
+<pre>films.mine = { title: 'MINE', cuts:
+  run('gyro', ['inkRed', 'dotsBig', 'lines'], 6) };
+
+node demos/tools/render.js mine</pre></div></section>
+</main>
+<script>
+(function () {
+  var S = [['punktkoerper', 'Dot body'], ['gitterkugel', 'Hollow sphere'], ['kobaltknoten', 'Cobalt knot'], ['stachel', 'Acid spikes'], ['saeulenfeld', 'Pillar field'], ['punkttunnel', 'Dot tunnel'], ['bitwuerfel', 'Bit cube'], ['scheiben', 'Stack of slices'], ['linienband', 'Line ribbon'], ['kanasturm', 'Kana storm'], ['bittunnel', 'Bit tunnel'], ['punktband', 'Cobalt ribbon']];
+  var wall = document.getElementById('wall');
+  S.forEach(function (s) { var a = document.createElement('a'), i = new Image(), t = document.createElement('span'); a.href = '../?scene=' + s[0]; i.src = 'media/' + s[0] + '.jpg'; i.alt = ''; i.width = 800; i.height = 500; i.loading = 'lazy'; t.textContent = s[1]; a.append(i, t); wall.append(a); });
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, films = [].slice.call(document.querySelectorAll('.film'));
+  var see = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target; if (e.isIntersecting && !still) { var p = v.play(); if (p) p.catch(function () { v.controls = true; }); } else v.pause(); }); }, { threshold: 0.25 });
+  films.forEach(function (f) {
+    var v = f.querySelector('video'), b = f.querySelector('button'), name = b.textContent, main = f.classList.contains('main');
+    if (still) v.controls = true, b.hidden = true;
+    see.observe(v);
+    function paint() { b.setAttribute('aria-pressed', String(!v.muted)); b.textContent = main ? (v.muted ? 'Sound on' : 'Sound off') : name + (v.muted ? ' / sound on' : ' / sound off'); }
+    v.addEventListener('volumechange', paint); paint();
+    b.addEventListener('click', function () { var on = v.muted; films.forEach(function (g) { g.querySelector('video').muted = true; }); v.muted = !on; if (on) { v.currentTime = 0; v.play(); } });
+  });
+})();
+</script>
+</body>
+</html>

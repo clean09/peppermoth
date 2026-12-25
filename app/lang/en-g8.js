@@ -1,6 +1,12 @@
 /* Peppermoth - Stufe 16: englische Texte, Gruppe 8 (ASCII-Szenen) (Deutsch -> Englisch). Ergaenzt PMLang.en aus lang/en.js; Schluessel dort nicht wiederholen. Kein Emoji. */
 (function (root) {
   var part = {
+    'Form': 'Form', 'Körper': 'Body', 'Kleeblattknoten': 'Trefoil knot', 'Stachel': 'Spikes', 'Säulen': 'Pillars', 'Tunnel': 'Tunnel', 'Scheiben': 'Slices', 'Gitterkugel': 'Hollow sphere', 'Turm': 'Tower',
+    'Säuregelb': 'Acid yellow', 'Kobalt': 'Cobalt', 'Bonbon': 'Candy', 'Auf Papier': 'On paper', 'Schleife {s} s': 'Loop {s} s',
+    'Punktkörper': 'Dot body', 'Tropfen · Halbton': 'Drops · Halftone', 'Gitterkugel in Rot': 'Hollow sphere in red', 'Hohlkugel · Fehlerstreuung': 'Hollow sphere · Error diffusion', 'Kobaltknoten': 'Cobalt knot', 'Knoten · Raster 4 × 4': 'Knot · 4 × 4 grid',
+    'Säurestachel': 'Acid spikes', 'Stachelball · Blaues Rauschen': 'Spiky ball · Blue noise', 'Säulenfeld': 'Pillar field', 'Würfelwellen · Atkinson': 'Cube waves · Atkinson', 'Punkttunnel': 'Dot tunnel', 'Flug · große Punkte': 'Flight · Big dots',
+    'Bitwürfel': 'Bit cube', 'Würfel · Pixelraster': 'Cubes · Pixel grid', 'Scheibenturm': 'Stack of slices', 'Scheiben · Halbton auf Säuregelb': 'Slices · Halftone on acid yellow', 'Linienband': 'Line ribbon', 'Band · Linienraster': 'Ribbon · Line screen',
+    'Kana-Sturm': 'Kana storm', 'Stachelball · Schriftzeichen': 'Spiky ball · Characters', 'Bittunnel': 'Bit tunnel', 'Flug · Nullen und Einsen': 'Flight · Zeros and ones', 'Kobaltband': 'Cobalt ribbon', 'Band · Halbton auf Kobalt': 'Ribbon · Halftone on cobalt',
     'Nachtstraße': 'Night road', 'Tannenbaum': 'Christmas tree', 'Stadt bei Nacht': 'City at night',
     'Nachtstraße im Schnee': 'Night road in snow', 'Das Auge': 'The eye',
     'Straße · Laterne · Schneefall': 'Road · Street lamp · Snowfall', 'Auge · Wimpern · Lidschlag': 'Eye · Lashes · Blink',

@@ -24,10 +24,16 @@ jobs:
           rm -rf _site/tests _site/tools _site/desktop
           cp LICENSE _site/
           cp docs/og.jpg _site/
+          mkdir _site/demos
+          cp -r demos/index.html demos/media _site/demos/
+          # the films are too big for the repository, they live in the release "demos"
+          gh release download demos -R clean09/peppermoth -D _site/demos/media -p '*.mp4'
           # link preview tags only for the online version, the app itself contains no outside addresses
           u=https://clean09.github.io/peppermoth
           sed -i "s|<title>Peppermoth</title>|<title>Peppermoth: free dither, halftone and ASCII art studio</title><meta property='og:title' content='Peppermoth'><meta property='og:description' content='Free, open source dither, halftone, ASCII and generative art studio in your browser.'><meta property='og:url' content='$u/'><meta property='og:image' content='$u/og.jpg'><meta name='twitter:card' content='summary_large_image'>|" _site/index.html
           grep -q og:image _site/index.html
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

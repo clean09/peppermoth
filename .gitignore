@@ -6,3 +6,5 @@ publish/
 .vs/
 .vscode/
 .claude/
+demos/out/
+demos/media/*.mp4
