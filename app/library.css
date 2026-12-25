@@ -1,0 +1,87 @@
+/* DOT LAB - Stil-Bibliothek, Stufe 13 (B1-B7): Vollflaeche, randloses Raster grosser Kacheln mit dem eigenen Bild.
+   Nummer oben links, Familie oben rechts (nur Text), Name unten links; alle Kacheln gleich hoch. Nutzt die Tokens aus style.css (:root).
+   Signalrot nur fuer aktiv (gewaehlte Kachel, aktiver Filter). Bewegung nur ueber opacity. */
+.lib {
+  position: fixed; inset: 0; z-index: 110;
+  display: flex; flex-direction: column; min-width: 0; overflow: hidden; overscroll-behavior: contain;
+  background: var(--paper); color: var(--ink);
+  opacity: 0; transition: opacity var(--t-1) linear;
+}
+.lib.on { opacity: 1; }
+
+/* Kopf: Titel, Zaehler, Knoepfe in einer Zeile */
+.lib-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); padding: var(--sp-5) var(--sp-6) var(--sp-4); }
+.lib-head h2 { flex: none; margin: 0; font: 700 var(--fs-5)/1 var(--font-display); letter-spacing: -.045em; min-width: 0; overflow-wrap: anywhere; }
+.lib-count { flex: 1; font: 700 var(--fs-2) var(--f-mono); font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--ink2); white-space: nowrap; }
+
+/* Eine Filterzeile: Art als Text, Familie und Stimmung als Auswahl, Suche */
+.lib-tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-5); padding: 0 var(--sp-6) var(--sp-3); border-bottom: 1px solid var(--rule); }
+.lib-search, .lib-name, .lib-rename, .lib-sel { min-height: 36px; padding: 0 var(--sp-3); border: 0; border-bottom: 1px solid var(--rule-strong); background: var(--tint); font: 500 var(--fs-3) var(--f-body); color: var(--ink); border-radius: 0; }
+.lib-search { flex: 1 1 200px; min-width: 0; }
+.lib-name, .lib-rename { width: 100%; }
+.lib-sel { flex: none; max-width: 100%; font: 600 var(--fs-2) var(--f-mono); letter-spacing: .02em; }
+.lib-search:focus-visible, .lib-name:focus-visible, .lib-rename:focus-visible, .lib-sel:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lib-seg { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); }
+.lib-seg button { display: inline-flex; align-items: center; min-height: 36px; padding: 0; border: 0; background: transparent; box-shadow: inset 0 -2px 0 transparent; color: var(--ink2); font: 700 var(--fs-2) var(--f-mono); text-transform: uppercase; letter-spacing: .05em; transition: color var(--t-1) linear, box-shadow var(--t-1) linear; }
+.lib-seg button:hover { color: var(--ink); }
+.lib-seg button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+
+/* Eigene speichern: eingeklappt unter den Filtern */
+.lib-save { flex: none; border-bottom: 1px solid var(--rule); }
+.lib-save summary { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 var(--sp-6); cursor: pointer; list-style: none; font: 700 var(--fs-2) var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); }
+.lib-save summary::-webkit-details-marker { display: none; }
+.lib-save summary::after { content: "+"; font-size: var(--fs-4); font-weight: 500; }
+.lib-save[open] summary::after { content: "\2212"; }
+.lib-save summary:hover { color: var(--ink); }
+.lib-save summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lib-save-in { display: grid; gap: var(--sp-3); max-width: 560px; padding: 0 var(--sp-6) var(--sp-5); }
+.lib-l { font: 700 var(--fs-1) var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+.lib-btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+/* Raster: nur dieser Bereich scrollt; randlos, Kacheln stossen aneinander */
+.lib-body { flex: 1 1 0; min-height: 0; position: relative; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.lib-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0; }
+.lib-card { position: relative; min-width: 0; }
+.lib-card[hidden] { display: none; }
+.lib-empty { margin: var(--sp-6); font: 500 var(--fs-3)/1.4 var(--f-body); color: var(--ink2); }
+
+/* Kachel: das Bild fuellt die Flaeche, Beschriftung sitzt auf Papierstreifen in den Ecken */
+.lib-tile { position: relative; display: block; width: 100%; aspect-ratio: 8 / 5; padding: 0; border: 0; border-radius: 0; background: var(--tint); text-align: left; overflow: hidden; color: var(--ink); cursor: pointer; }
+.lib-tile canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity var(--t-1) linear; }
+.lib-card.ready .lib-tile canvas { opacity: 1; }
+.lib-tile::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 0 2px transparent; }
+.lib-tile:hover::after, .lib-tile:focus-visible::after { box-shadow: inset 0 0 0 2px var(--ink); }
+.lib-card.on .lib-tile::after { box-shadow: inset 0 0 0 3px var(--accent); }
+.lib-tile:focus-visible { outline: 0; }
+.lib-top, .lib-fam, .lib-bot { position: absolute; z-index: 1; background: var(--paper); color: var(--ink); }
+.lib-top { left: 0; top: 0; }
+.lib-code { display: block; padding: 3px 7px 3px 8px; font: 700 var(--fs-1) var(--f-mono); letter-spacing: .06em; }
+.lib-fam { right: 0; top: 0; display: flex; align-items: center; gap: var(--sp-2); padding: 3px 8px 3px 7px; font: 500 var(--fs-1) var(--f-mono); letter-spacing: .04em; color: var(--ink2); }
+.lib-mv { display: inline-flex; color: var(--ink); }
+.lib-card.playing .lib-mv { color: var(--accent-text); }
+.lib-bot { left: 0; bottom: 0; display: grid; gap: 1px; max-width: calc(100% - 28px); padding: 5px 10px 6px 8px; }
+.lib-n { font: 600 var(--fs-3)/1.25 var(--f-body); overflow-wrap: anywhere; }
+.lib-bot small.lib-need { font: 500 var(--fs-1) var(--f-mono); color: var(--ink2); }
+
+/* eigene Eintraege: Umbenennen und Loeschen liegen im Bild (kein Zusatz in der Kartenhoehe) */
+.lib-ops { position: absolute; right: 0; bottom: 0; z-index: 3; display: flex; gap: 1px; background: var(--paper); opacity: 0; }
+.lib-card:hover .lib-ops, .lib-card:focus-within .lib-ops { opacity: 1; }
+.lib-ops[hidden] { display: none; }
+.lib-rename { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; width: auto; background: var(--paper); }
+@media (hover: none) { .lib-ops { opacity: 1; } }
+
+@media (max-width: 480px) {
+  .lib-head { padding: var(--sp-4) var(--sp-4) var(--sp-3); } .lib-head h2 { font-size: var(--fs-4); }
+  .lib-tools { padding: 0 var(--sp-4) var(--sp-3); gap: 0 var(--sp-4); }
+  .lib-sel { flex: 1 1 40%; }
+  .lib-seg button { min-height: 40px; }
+  .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lib-save summary { padding: 0 var(--sp-4); } .lib-save-in { padding: 0 var(--sp-4) var(--sp-5); }
+  .lib-n { font-size: var(--fs-2); } .lib-bot { padding: 4px 7px 5px 6px; }
+}
+@media (max-height: 640px) { .lib-head { padding-top: var(--sp-3); padding-bottom: var(--sp-2); } }
+@media (prefers-reduced-motion: reduce) {
+  .lib, .lib-seg button, .lib-tile canvas { transition: none; }
+}
+/* body.calm (Standard) betrifft nur Dauer-Animationen; die Kacheln blenden nur kurz ueber opacity ein */
+body.calm .lib-tile canvas { transition: none; }

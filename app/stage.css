@@ -1,0 +1,226 @@
+/* DOT LAB - Stufe 8 B1: Buehne (stage.js). Farben nur ueber Tokens; Bewegung nur transform/opacity; prefers-reduced-motion ohne Bewegung. */
+.stagerow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-4); min-height: 0; min-width: 0; }
+.stagerow > .stage { min-width: 0; }
+
+/* ---------- Ebenenleiste ---------- */
+.lystrip { width: 252px; min-height: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--rule-strong); color: var(--ink); }
+.lys-h { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--rule); background: var(--paper); }
+.lys-toggle { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 32px; padding: 0 var(--sp-2); border: 0; background: none; color: var(--ink); font: 700 var(--fs-2) var(--f-mono); text-transform: uppercase; letter-spacing: .06em; }
+.lys-toggle svg { transition: transform var(--t-fast) var(--ease); }
+.lystrip.collapsed .lys-toggle svg { transform: rotate(-90deg); }
+.lys-n { font-variant-numeric: tabular-nums; min-width: 20px; padding: 1px 5px; background: var(--ink); color: var(--paper); font: 700 var(--fs-1) var(--f-mono); font-style: normal; text-align: center; }
+.lys-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
+.lystrip.collapsed .lys-body, .lystrip.collapsed .lys-add { display: none; }
+.lystrip.collapsed { width: 76px; height: auto; align-self: start; }
+.lystrip.collapsed .lys-h { border-bottom: 0; padding: var(--sp-2); }
+.lystrip.collapsed .lys-toggle b { display: none; }
+.lys-list { list-style: none; margin: 0; padding: var(--sp-3); display: grid; gap: var(--sp-2); position: relative; }
+.lyr-wrap { list-style: none; position: relative; transition: transform var(--t-fast) var(--ease); }
+.lyr-wrap.dragging { z-index: 3; transition: none; opacity: .92; filter: drop-shadow(var(--sh-1) var(--ink)); }
+.lys-ins { list-style: none; height: 4px; margin: -4px 0; background: var(--accent); pointer-events: none; }
+.lyr { display: grid; grid-template-columns: 16px 48px minmax(0, 1fr); grid-template-areas: "g th t" "g th a"; gap: 2px var(--sp-3); align-items: center; padding: var(--sp-2) var(--sp-2) var(--sp-2) 2px; border: 1px solid var(--rule-strong); background: var(--paper); cursor: pointer; transition: transform var(--t-fast) var(--ease); }
+.lyr:hover { border-color: var(--ink); }
+.lyr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lyr.sel { border-color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.lyr.off .lys-thw, .lyr.off .lys-t { opacity: .45; }
+.lyr.missing { border-style: dashed; }
+.lyr.proj { cursor: default; background: var(--paper2); grid-template-areas: "g th t"; }
+.lyr.proj:hover { transform: none; box-shadow: none; }
+.lyr.proj.sel { box-shadow: none; }
+.lyr.locked .lys-t b::after { content: " ·"; }
+.lys-grip { grid-area: g; align-self: stretch; display: grid; place-items: center; width: 16px; margin-left: 2px; color: var(--ink2); touch-action: none; cursor: grab; }
+.lys-grip:hover { color: var(--ink); background: var(--paper3); }
+.lys-sp { grid-area: g; }
+.lys-thw { grid-area: th; position: relative; width: 48px; height: 32px; }
+.lys-th { width: 48px; height: 32px; display: block; border: 1px solid var(--rule-strong); background: var(--paper3); object-fit: cover; }
+.lys-dot { position: absolute; right: -4px; bottom: -4px; width: 10px; height: 10px; box-shadow: var(--ring-2) var(--paper), var(--ring-3) var(--ink); }
+.lys-t { grid-area: t; display: grid; min-width: 0; line-height: 1.15; }
+.lys-t b { font: 700 var(--fs-2) var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lys-t small { color: var(--ink2); font: 500 var(--fs-1) var(--f-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lys-acts { grid-area: a; display: flex; gap: var(--sp-1); justify-self: start; }
+.lys-b { display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; padding: 0; border: 2px solid transparent; background: transparent; color: var(--ink); }
+.lys-b:hover { border-color: var(--ink); background: var(--tint); }
+.lys-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lys-b.on { background: var(--ink); color: var(--paper); }
+.lys-place.p-own { color: var(--mag-text); }
+.lys-add { min-width: 32px; border-color: var(--rule-strong); }
+.lys-rn { width: 100%; min-width: 0; min-height: 28px; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); font: 700 var(--fs-2) var(--f-body); }
+
+/* Details des gewaehlten Objekts */
+.lyd { display: grid; gap: var(--sp-3); margin: -2px 0 0 var(--sp-3); padding: var(--sp-3); border: 1px solid var(--rule-strong); border-top: 0; background: var(--paper2); }
+.lyd-lab { font: 700 var(--fs-1) var(--f-mono); text-transform: uppercase; color: var(--ink2); }
+.lyd-seg { display: grid; border: 0; gap: var(--sp-1); }
+.lyd-seg button { display: flex; align-items: center; gap: var(--sp-3); justify-content: flex-start; min-height: 34px; padding: 0 var(--sp-3); border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); text-align: left; text-transform: none; letter-spacing: 0; font: 700 var(--fs-2) var(--f-body); }
+.lyd-seg button:last-child { border-right: 1px solid var(--rule-strong); }
+.lyd-seg button[aria-checked="true"] { background: var(--ink); color: var(--paper); }
+.lyd-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lyd-r { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--sp-3); font: 700 var(--fs-1) var(--f-mono); text-transform: uppercase; }
+.lyd-r:has(select) { grid-template-columns: auto 1fr; }
+.lyd-r .sl { min-width: 0; }
+.lyd-r output { min-width: 40px; text-align: right; color: var(--ink2); }
+.lyd-r select { min-width: 0; min-height: 32px; border: 1px solid var(--rule-strong); border-radius: 0; background: var(--paper); color: var(--ink); font: 700 var(--fs-2) var(--f-body); }
+.lyd-btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.lyd-btns .btn { flex: 1 1 auto; }
+
+/* ---------- Rahmen, Griffe, Hilfslinien auf der Buehne ---------- */
+.lbox.locked { border-style: solid; border-color: var(--ink2); }
+.lbox.locked .h { display: none; }
+.lbox.follow { border-color: var(--cyan); }
+.lbox.follow .h { background: var(--cyan); }
+.lbox .h::after { content: ""; position: absolute; inset: -9px; }
+@media (pointer: coarse) { .lbox .h { width: calc(20px / var(--z, 1)); height: calc(20px / var(--z, 1)); margin: calc(-10px / var(--z, 1)); } .lbox .rot { top: calc(-40px / var(--z, 1)); } .lbox .rot::after { height: calc(22px / var(--z, 1)); } }
+.stg-guides { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity var(--t-fast) var(--ease); }
+.stg-guides.on { opacity: 1; }
+.stg-guides i { position: absolute; background: var(--mag); }
+.stg-guides i:first-child { top: 0; width: calc(1.5px / var(--z, 1)); margin-left: calc(-.75px / var(--z, 1)); }
+.stg-guides i:last-child { left: 0; height: calc(1.5px / var(--z, 1)); margin-top: calc(-.75px / var(--z, 1)); }
+.stg-guides i[hidden] { display: none; }
+
+/* Hinweis-Chip und Menue "Wie soll es liegen?" */
+.stg-chip { position: absolute; left: 50%; top: 52px; z-index: 30; transform: translateX(-50%); display: flex; align-items: center; gap: var(--sp-3); max-width: calc(100% - 24px); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); box-shadow: var(--float); font: 700 var(--fs-2) var(--f-body); animation: stg-in var(--t-fast) var(--ease); }
+.stg-chip[hidden] { display: none; }
+.stg-menu { position: absolute; z-index: 40; display: grid; max-height: calc(100% - 60px); overflow: auto; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); box-shadow: var(--float); animation: stg-in var(--t-fast) var(--ease); }
+@keyframes stg-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; } }
+.stg-chip { animation-name: stg-in-c; } @keyframes stg-in-c { from { opacity: 0; } to { opacity: 1; } }
+.stg-q { margin: 0; padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--rule); font: 700 var(--fs-3) var(--f-body); }
+.stg-it { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 48px; padding: var(--sp-3) var(--sp-4); border: 0; border-top: 1px solid var(--rule); background: transparent; color: var(--ink); text-align: left; font: 500 var(--fs-3) var(--f-body); }
+.stg-q + .stg-it { border-top: 0; }
+.stg-it b { font-weight: 700; }
+.stg-it small { color: var(--ink2); font: 500 var(--fs-2) var(--f-body); }
+.stg-it:hover, .stg-it:focus-visible { background: var(--paper3); outline: 0; }
+.stg-it:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.stg-hint { margin: 0; padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--rule); color: var(--ink2); font: 500 var(--fs-2) var(--f-body); }
+
+/* Ablegen: ein Feld statt drei Zonen, wenn schon ein Bild das Projekt traegt */
+#drop[data-mode="object"] #dropZones > div { display: none; }
+#drop[data-mode="object"] #dropZones::before { content: "Hier ablegen: als Objekt auf der Bühne"; text-align: center; padding: var(--sp-5); }
+
+/* ---------- schmale Breite: Leiste als Schublade unter der Vorschau ---------- */
+@media (max-width: 860px) {
+  .stagerow { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--sp-3); }
+  .lystrip, .lystrip.collapsed { width: auto; align-self: stretch; }
+  .lys-body { max-height: 24vh; }
+  .lystrip.collapsed .lys-toggle b { display: inline; }
+  .lystrip.collapsed .lys-h { padding: var(--sp-2) var(--sp-3); }
+  .lys-toggle { flex: 1; justify-content: flex-start; min-height: 40px; }
+  .lys-b { min-width: 40px; min-height: 40px; }
+  .lyr { grid-template-columns: 24px 56px minmax(0, 1fr); }
+  .lys-grip { width: 24px; }
+  .lys-thw, .lys-th { width: 56px; height: 36px; }
+  .stg-chip { top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .stg-menu, .stg-chip, .lyr, .lyr-wrap, .stg-guides, .lys-toggle svg { animation: none !important; transition: none !important; } }
+
+/* ---------- 8b C: leerer Zustand (stage.js, empBuild) ----------
+   Ueberzug auf der Vorschau, solange noch kein Bild da ist; das Beispielbild scheint blass durch. Nichts bewegt sich (nur Ausblenden, 180 ms). */
+.stg-empty { position: absolute; inset: 0; z-index: 4; display: grid; align-items: stretch; padding: clamp(20px, 4%, 44px); background: var(--paper2); pointer-events: none; overflow: hidden; transition: opacity var(--t-1) var(--ease-out); }
+.stg-empty.out { opacity: 0; }
+.stage.over .stg-empty { box-shadow: inset 0 0 0 2px var(--accent); }
+.stage.over .stg-empty .se-in { opacity: .35; }
+.stg-emp-on #drop { display: none; }
+/* Stufe 13 U3: ein Leitmotiv (wachsender Strauss mit Zaehler, emptyviz.js) traegt die Flaeche, darunter hoechstens eine Reihe Szenen */
+.se-in { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--sp-5); width: 100%; height: 100%; min-height: 0; max-width: 1000px; margin-inline: auto; pointer-events: auto; transition: opacity var(--t-1) var(--ease-out); }
+.se-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); gap: var(--sp-7, 40px); align-items: center; min-height: 0; }
+.se-text { display: grid; gap: var(--sp-6, 28px); justify-items: start; align-content: center; }
+.se-h { margin: 0; font: 700 clamp(var(--fs-5), 3.8vw, var(--fs-6))/1.02 var(--font-display); letter-spacing: -.045em; text-transform: none; color: var(--ink); }
+.se-btns { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.se-btns .btn { min-height: 40px; padding-inline: var(--sp-5); }
+.se-fig { display: flex; justify-content: center; align-items: center; height: 100%; min-height: 0; min-width: 0; }
+.ev { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); height: 100%; max-width: 100%; min-height: 0; }
+.ev-cv { display: block; flex: 1 1 0; min-height: 0; width: auto; max-width: 100%; aspect-ratio: 4 / 5; border: 1px solid var(--rule-strong); }
+.ev-cap { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--sp-4); min-height: 1.4em; font: 500 var(--fs-1)/1.4 var(--f-mono); letter-spacing: .02em; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.ev-cap b { color: var(--ink); font-weight: 700; }
+.ev-ph { color: var(--ink); }
+.se-scenes { min-width: 0; overflow-x: auto; scrollbar-width: thin; }   /* Freigabe R4: bei schmaler Buehne (kleines Fenster, hohe Skalierung) scrollen statt ueberlappen */
+.se-scenes .mk-scenes { display: grid; grid-template-columns: repeat(8, minmax(64px, 1fr)); gap: var(--sp-3); align-items: stretch; }
+.se-scenes .mk-tile { width: auto; min-width: 0; padding: 4px; gap: var(--sp-2); align-content: start; }
+.se-scenes .mk-pvw { width: 100%; }
+.se-scenes .mk-pv { width: 100% !important; height: auto !important; }
+.se-scenes .mk-tile b { font: 600 var(--fs-1)/1.25 var(--f-body); letter-spacing: 0; text-transform: none; white-space: normal; overflow-wrap: break-word; hyphens: auto; }
+.se-scenes .mk-tile small { display: none; }
+@media (max-width: 860px) {
+  .stg-empty { padding: var(--sp-5); }
+  .se-h { font-size: var(--fs-5); }
+  .se-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+  .se-btns .btn { min-height: 44px; }
+  .se-scenes { overflow-x: auto; scrollbar-width: thin; }
+  .se-scenes .mk-scenes { grid-template-columns: repeat(8, 84px); }
+}
+@media (max-height: 640px) { .se-scenes { display: none; } .se-main { align-items: center; } }   /* Freigabe R4: niedriges Fenster (z. B. 1366 x 768 bei 150 % Skalierung): die Beispiel-Szenen weichen, die Knoepfe bleiben frei */
+@media (prefers-reduced-motion: reduce) { .stg-empty, .se-in { transition: none; } }
+body.calm .stg-empty, body.calm .se-in { transition: none; }
+
+/* ---------- 8b C: Ebenenleiste ruhiger (Zeilen mit Haarlinie statt Kaesten, gewaehlte Ebene mit Marke links) ---------- */
+.lys-h { padding: var(--sp-3) var(--sp-4); background: transparent; }
+.lys-add { border-color: var(--rule-strong); background: transparent; }
+.lys-add:hover { border-color: var(--ink); background: var(--tint); }
+.lys-list { padding: 0; gap: 0; }
+.lyr { position: relative; border: 0; border-bottom: 1px solid var(--rule); background: transparent; padding: var(--sp-3) var(--sp-3) var(--sp-3) 2px; transition: background-color var(--t-1) var(--ease-out); }
+.lyr:hover { background: var(--tint); }
+.lyr:focus-visible { outline-offset: -2px; }
+.lyr.sel { background: var(--tint-2); box-shadow: inset 3px 0 0 var(--accent); }
+.lyr.proj { background: transparent; }
+.lyr.proj.sel { box-shadow: inset 3px 0 0 var(--accent); background: var(--tint-2); }
+.lyr.missing { border-bottom-style: dashed; }
+.lys-b { border-width: 1px; }
+.lys-b:hover { border-color: var(--rule-strong); }
+.lyr-wrap.dragging { background: var(--paper); box-shadow: var(--float); filter: none; }
+.lyd { margin: 0; padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-4); border: 0; border-bottom: 1px solid var(--rule); background: var(--tint); }
+.lyd-seg { gap: 0; }
+.lyd-seg button { border: 0; border-top: 1px solid var(--rule); background: transparent; }
+.lyd-seg button:first-child { border-top: 0; }
+.lyd-seg button:hover { background: var(--tint-2); }
+.lyd-seg button[aria-checked="true"] { background: var(--ink); color: var(--paper); }
+.lyd-r select { border-color: var(--rule-strong); }
+.lys-none { list-style: none; padding: var(--sp-5) var(--sp-4); color: var(--ink2); font: 500 var(--fs-2)/1.5 var(--f-body); }
+.lyd-btns .btn:first-child { border-color: var(--ink); }
+
+/* ---------- Stufe 12 A: Ebenenleiste an die Richtung aus 8b angleichen ----------
+   Kein Kasten mehr: nur eine Haarlinie zur Vorschau hin, Zaehler als leise Zahl statt invertiertem Block, Auswahl und Schalter ohne Tintenflaeche.
+   Signalrot nur fuer "aktiv" (gewaehlte Ebene, gewaehlter Platz, gesperrt). Farben nur ueber Tokens; keine neuen Uebergaenge. */
+.lystrip { background: var(--paper); border: 0; border-left: 1px solid var(--rule); }
+.lystrip.collapsed { border-left: 0; border-bottom: 1px solid var(--rule); }
+.lys-h { border-bottom-color: var(--rule); }
+.lys-toggle { font-size: var(--fs-2); letter-spacing: .08em; }
+.lys-n { min-width: 0; padding: 0; background: none; color: var(--ink2); font: 700 var(--fs-2) var(--f-mono); }
+.lys-add { border: 1px solid var(--rule); }
+.lys-add:hover { border-color: var(--rule-strong); }
+.lys-body { scrollbar-color: var(--rule-strong) transparent; }
+.lys-th { border-color: var(--rule); }
+.lys-b.on { background: linear-gradient(var(--accent), var(--accent)) left bottom / 100% 2px no-repeat; color: var(--accent-text); border-color: transparent; }
+.lyd-seg button { font-weight: 500; }
+.lyd-seg button[aria-checked="true"], .lyd-seg button[aria-checked="true"]:hover { background: linear-gradient(var(--accent), var(--accent)) left top / 3px 100% no-repeat, var(--tint-2); color: var(--ink); font-weight: 700; }
+.lyd-r select { border: 0; border-bottom: 1px solid var(--rule-strong); background: var(--tint); }
+.lyd-btns .btn { border-color: var(--rule); min-height: 32px; }
+.lyd-btns .btn:hover:not(:disabled) { border-color: var(--rule-strong); }
+.lyd-btns .btn:first-child { border-color: var(--ink); }
+.lys-rn { border: 0; border-bottom: 1px solid var(--rule-strong); background: var(--tint); }
+@media (max-width: 860px) {
+  .lystrip, .lystrip.collapsed { border-left: 0; border-top: 1px solid var(--rule); border-bottom: 0; }
+  .lyd-btns .btn { min-height: 40px; }
+  .lyd-seg button { min-height: 40px; }
+  .lys-rn { min-height: 40px; }
+  .lyd-r select { min-height: 40px; }
+}
+
+/* ---------- Stufe 13 U4: Werkzeugleiste als feste Leiste am unteren Rand der Vorschau ----------
+   Ab 601 px liegt sie nicht mehr schwebend auf dem Bild, sondern als eigene Zeile unter der Bildflaeche (fitView reserviert ihre Hoehe).
+   Im leeren Zustand ist sie ausgeblendet. Unter 601 px bleibt die schwebende Leiste von mobile.css. */
+@media (min-width: 601px) {
+  body:not(.lab-mode) .stage > .toolbar { left: 0; right: 0; bottom: 0; transform: none; max-width: none; justify-content: center; flex-wrap: wrap; gap: 2px; min-height: 40px; padding: 5px var(--sp-3); box-shadow: none; border: 0; border-top: 1px solid var(--rule-strong); }
+  body:not(.lab-mode) .stage > .toolbar .tl { flex-basis: 100%; }
+}
+.stage.stg-emp-on > .toolbar { display: none; }
+
+/* ---------- Stufe 13 U13: eingeklappte Ebenenleiste lesbar ("Ebenen 1"), im Labor nicht sichtbar ---------- */
+.lystrip.collapsed { width: auto; }
+.lystrip.collapsed .lys-toggle b { display: inline; }
+.lab-mode .lystrip { display: none; }
+
+/* ---------- Stufe 13 U15: Schnappschuss-Leiste nur mit Schnappschuessen; sonst der Knopf in der Werkzeugleiste ---------- */
+.snapbar[hidden] { display: none; }
+@media (max-width: 600px) { #btnSnap { display: none; } }
+.stage.stg-emp-on > .hud { display: none; }   /* leerer Zustand: nur das Blatt, keine Zaehler */
+
+/* Stufe 13 U12: die Varianten-Ansicht endet ueber der festen Werkzeugleiste */
+@media (min-width: 601px) { body:not(.lab-mode) .vargrid { bottom: 50px; } }

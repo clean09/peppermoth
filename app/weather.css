@@ -1,0 +1,13 @@
+/* DOT LAB - Stufe 10 B: Karte "Wetter" (weatherui.js). Farben nur über Tokens aus :root; Gestaltung wie forces.css (Haarlinien, Papier/Tinte, Signalrot nur für das Aktive). */
+.wx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-3); }
+.wx-tile { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); min-height: 64px; padding: var(--sp-2) var(--sp-1); border: 1px solid var(--rule-strong); background: transparent; color: var(--ink); font: 700 var(--fs-1) var(--f-mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: border-color var(--t-1) var(--ease-out), background var(--t-1) var(--ease-out); }
+.wx-tile:hover { border-color: var(--ink); }
+.wx-tile[aria-checked="true"] { border-color: var(--accent); background: var(--tint); color: var(--accent-text); }
+.wx-ic { width: 48px; height: 29px; display: block; pointer-events: none; }
+.wx-tile span { line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+@media (max-width: 860px) { .wx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wx-tile { min-height: 72px; } }
+@media (prefers-reduced-motion: reduce) { .wx-tile { transition: none; } }
+body.calm .wx-tile { transition: none; }
+/* Stufe 10 E (P6): Einfach-Modus zeigt nur Auswahl, Stärke und den Windstoß-Schalter */
+body:not(.easy-mode) .wx-easy { display: none; }
+body.easy-mode .wx-full { display: none; }

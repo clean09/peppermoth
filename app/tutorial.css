@@ -1,0 +1,55 @@
+/* Peppermoth - Stufe 16 T: Tutorial (tutorial.js). Nur Tokens aus style.css; bewegt werden nur transform und opacity. */
+.pmt { position: fixed; inset: 0; z-index: 9100; pointer-events: none; overflow: hidden; }
+.pmt.pmt-pause { visibility: hidden; opacity: 0; }
+
+/* Ziel: dezenter Rahmen mit vier Eckmarken, der Rest leicht abgedunkelt; die Abdunklung faengt keine Klicks ab */
+.pmt-hole { position: fixed; left: 0; top: 0; border-radius: 2px; box-shadow: 0 0 0 1px var(--rule-strong), 0 0 0 100vmax color-mix(in srgb, var(--fix-ink) 38%, transparent); pointer-events: none; }
+.pmt-hole[hidden] { display: none; }
+.pmt-hole.in { animation: pmt-fade var(--t-slow) var(--ease-out) both; }
+.pmt-c { position: absolute; width: 11px; height: 11px; border: 0 solid var(--accent); }
+.pmt-c.tl { left: -3px; top: -3px; border-width: 2px 0 0 2px; }
+.pmt-c.tr { right: -3px; top: -3px; border-width: 2px 2px 0 0; }
+.pmt-c.bl { left: -3px; bottom: -3px; border-width: 0 0 2px 2px; }
+.pmt-c.br { right: -3px; bottom: -3px; border-width: 0 2px 2px 0; }
+
+/* Motte: stummer Zeiger. Flug mit Fluegelschlag (Breite quetschen), Landen mit kleinem Absetzen, im Sitzen ruhig */
+.pmt-moth { position: fixed; left: 0; top: 0; width: var(--mw, 48px); opacity: 0; color: var(--ink); pointer-events: none; will-change: transform; filter: drop-shadow(0 0 1px var(--paper)) drop-shadow(0 0 1.5px var(--paper)) drop-shadow(0 0 1.5px var(--paper)) drop-shadow(0 2px 3px color-mix(in srgb, var(--fix-ink) 38%, transparent)); }
+.pmt-moth.on { opacity: 1; }
+.pmt-moth-in { transform-origin: 50% 60%; }
+.pmt-wing { transform-origin: 50% 58%; }
+.pmt-moth.fly .pmt-wing { animation: pmt-flap var(--t-2) var(--ease-veil) infinite alternate; }
+.pmt-moth.land .pmt-wing { animation: pmt-land var(--t-slow) var(--ease-out) both; }
+.pmt-moth.twitch .pmt-wing { animation: pmt-twitch var(--t-slow) var(--ease-out) both; }
+@keyframes pmt-flap { from { transform: scaleX(1); } to { transform: scaleX(.56); } }
+@keyframes pmt-land { 0% { transform: translateY(-7px) scaleX(.6); } 40% { transform: translateY(1px) scaleX(1.05); } 70% { transform: translateY(-1px) scaleX(.96); } 100% { transform: none; } }
+@keyframes pmt-twitch { 0%, 100% { transform: none; } 30% { transform: scaleX(.84) rotate(-2deg); } 60% { transform: scaleX(.96) rotate(1deg); } }
+
+/* Textfeld */
+.pmt-card { position: fixed; left: 0; top: 0; width: 320px; max-width: calc(100vw - 24px); display: grid; gap: var(--sp-4); padding: var(--sp-5); background: var(--paper); color: var(--ink); border: 1px solid var(--rule-strong); box-shadow: var(--float); pointer-events: auto; }
+.pmt-card.in { animation: pmt-card-in var(--t-slow) var(--ease-out) both; }
+.pmt-card:focus { outline: none; }
+.pmt-head { display: grid; gap: var(--sp-3); }
+.pmt-head[hidden] { display: none; }
+.pmt-count { margin: 0; font: 700 var(--fs-1)/1 var(--f-mono); letter-spacing: .12em; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.pmt-bar { position: relative; height: 1px; background: var(--rule-strong); }
+.pmt-bar i { position: absolute; inset: 0; background: var(--accent); transform-origin: 0 50%; transition: transform var(--t-slow) var(--ease-veil); }
+.pmt-body { display: grid; gap: var(--sp-3); }
+.pmt-title { margin: 0; font: 700 var(--fs-4)/1.12 var(--f-body); letter-spacing: -.02em; }
+.pmt-text { margin: 0; font: 400 var(--fs-3)/1.5 var(--f-body); color: var(--ink2); }
+.pmt-foot { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-2); }
+.pmt-skip { margin-right: auto; min-height: 36px; padding: 0; background: none; border: 0; color: var(--ink2); font: 700 var(--fs-1)/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.pmt-skip:hover { color: var(--ink); }
+.pmt-skip[hidden], .pmt-back[hidden] { display: none; }
+.pmt-skip:focus-visible, .pmt-back:focus-visible, .pmt-next:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pmt-back, .pmt-next { min-height: 36px; }
+@keyframes pmt-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pmt-card-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px), (pointer: coarse) {
+  .pmt-skip, .pmt-back, .pmt-next { min-height: 44px; }
+  .pmt-card { padding: var(--sp-4) var(--sp-5); gap: var(--sp-3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pmt-hole.in, .pmt-card.in, .pmt-moth.land .pmt-wing, .pmt-moth.twitch .pmt-wing, .pmt-moth.fly .pmt-wing { animation: none; }
+  .pmt-bar i { transition: none; }
+}

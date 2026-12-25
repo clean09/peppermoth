@@ -1,0 +1,7 @@
+/* DOT LAB - Phase 5 I9: Tageszeit als Modulationsquelle (Reiter "Tageszeit", Kennzeichnung am Regler). Nur Tokens, keine festen Farben. */
+.modpop .tz-forms { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.modpop .tz-curve { display: block; width: 100%; max-width: 100%; height: auto; box-sizing: border-box; border: 1px solid var(--rule-strong); margin: 6px 0; }
+.modpop .tz-now { margin: 0 0 6px; font-size: var(--fs-3); color: var(--ink); }
+/* Regler, den die Uhr steuert: Marke am Namen (Raute); der laufende Marker bleibt sichtbar */
+.row.mod.tim > label::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 6px; border: 1.5px solid currentColor; transform: rotate(45deg); vertical-align: 0; }
+.row.tim .modb { font-size: var(--fs-3); }

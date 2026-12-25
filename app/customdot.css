@@ -1,0 +1,45 @@
+/* DOT LAB - Phase 5 I7: eigene Matrix und eigene Punktform (Karten in der Seitenleiste, Zeichenfenster). Nur Tokens, keine festen Farben. */
+.shapes { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.cd-card { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--sp-2) var(--sp-4); padding: var(--sp-3); border: 1px solid var(--rule-strong); background: var(--paper2); }
+.cd-card .btn { grid-column: 1 / -1; justify-self: start; }
+.cd-info { font: var(--fs-1)/1.4 var(--f-mono); color: var(--ink2); }
+.cd-thumb { width: 48px; height: 48px; image-rendering: pixelated; border: 1px solid var(--rule-strong); background: var(--paper); }
+
+.cd-dlg { padding: 0; width: min(92vw, 420px); max-height: 92vh; overflow: auto; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); box-shadow: var(--float); }
+.cd-dlg::backdrop { background: color-mix(in srgb, var(--black) 55%, transparent); }
+.cd-h { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--rule); font: 700 var(--fs-1) var(--f-mono); text-transform: uppercase; letter-spacing: .04em; position: sticky; top: 0; background: var(--paper); z-index: 2; }
+.cd-h .x { width: 32px; height: 32px; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); font: 700 var(--fs-4)/1 var(--f-body); cursor: pointer; }
+.cd-h .x:hover, .cd-h .x:focus-visible { background: var(--ink); color: var(--paper); outline: 0; }
+.cd-h .x:focus-visible { box-shadow: var(--ring-2) var(--accent); }
+.cd-b { display: grid; gap: var(--sp-3); padding: var(--sp-4); }
+.cd-b .row { grid-template-columns: 1fr auto; }
+.cd-b .cd-r2 { grid-template-columns: 1fr; }
+.cd-b .hint { margin: 0; }
+
+.cd-mgrid { display: grid; width: min(100%, 360px); margin-inline: auto; border: 1px solid var(--rule-strong); user-select: none; -webkit-user-select: none; touch-action: none; }
+.cd-mrow { display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); }
+.cd-cell { aspect-ratio: 1; display: grid; place-items: center; min-width: 0; overflow: hidden; background: color-mix(in srgb, var(--white) calc(var(--v, .5) * 100%), var(--black)); color: var(--vi, var(--white)); border: 1px solid color-mix(in srgb, var(--gray) 55%, transparent); font: 700 var(--fs-1)/1 var(--f-mono); cursor: crosshair; }
+.cd-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; position: relative; z-index: 1; }
+
+.cd-prevs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-4); }
+.cd-prevs figure { margin: 0; display: grid; gap: var(--sp-1); }
+.cd-prevs figcaption { font: var(--fs-1) var(--f-mono); color: var(--ink2); }
+.cd-prev { width: 72px; height: 72px; image-rendering: pixelated; border: 1px solid var(--rule-strong); background: var(--paper); }
+.cd-prev.wide { width: 128px; height: 32px; }
+.cd-prev.dot { width: 48px; height: 48px; background: var(--paper2); image-rendering: auto; }
+.cd-seedl { display: grid; gap: var(--sp-1); margin-left: auto; font: var(--fs-1) var(--f-mono); color: var(--ink2); }
+.cd-seed { width: 7ch; min-height: 28px; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); font: 700 var(--fs-2) var(--f-mono); padding: 0 var(--sp-2); }
+.cd-seed:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.cd-drawwrap { position: relative; width: min(100%, 320px); aspect-ratio: 1; margin-inline: auto; border: 1px solid var(--rule-strong); background-color: var(--paper2);
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1px); background-size: 12.5% 12.5%; }
+.cd-draw { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
+.cd-draw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cd-cursor { display: none; position: absolute; width: var(--cs, 6%); aspect-ratio: 1; min-width: 6px; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: var(--ring-2) var(--accent); pointer-events: none; }
+.cd-drawwrap.hov .cd-cursor, .cd-drawwrap.kb .cd-cursor { display: block; }
+.cd-done { justify-content: flex-end; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cd-dlg[open] { animation: cd-in var(--t-mid) var(--ease); }
+  @keyframes cd-in { from { opacity: 0; transform: translateY(var(--sp-3)); } }
+}

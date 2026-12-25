@@ -1,0 +1,14 @@
+/* DOT LAB - Phase 5 I3: Steuerfelder (Reiter "Feld" im Modulationsfenster, Kennzeichnung am Regler). Nur Tokens, keine festen Farben. */
+.modpop { max-height: calc(100vh - 16px); overflow-x: hidden; overflow-y: auto; box-sizing: border-box; }
+.modpop .seg button { min-width: 0; padding: 5px 2px; letter-spacing: 0; }
+.modpop .fld-kinds { display: grid; grid-template-columns: 1fr 1fr; }
+.modpop .fld-kinds button { border-right: 0; border-bottom: 1px solid var(--rule); }
+.modpop .fld-kinds button:nth-child(odd) { border-right: 1px solid var(--rule-strong); }
+.modpop .fld-kinds button:nth-child(n+3) { border-bottom: 0; }
+.modpop .fld-art button:disabled { color: var(--ink2); background: var(--paper3); cursor: not-allowed; text-decoration: line-through; }
+.modpop .row.tog { grid-template-columns: 1fr auto; }
+/* Regler, den ein Feld steuert: Knopf mit Halbkreis-Symbol statt Welle, kein laufender Marker (der Wert ist je Bildpunkt verschieden) */
+.row.mod.fld > label::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 6px; border: 1.5px solid currentColor; border-radius: 50%; vertical-align: 0; }
+.row.mod.fld .sl .mv { display: none; }
+.row.fld .modb { font-size: var(--fs-3); }
+@media (prefers-reduced-motion: reduce) { .modpop { animation: none; } }

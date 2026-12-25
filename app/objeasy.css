@@ -1,0 +1,37 @@
+/* DOT LAB - Stufe 8 B2 (B10): Einfach-Modus in drei Schritten (objeasy.js). Nur Tokens; Bewegung nur transform/opacity. */
+.oe-steps { display: none; margin: 0 0 var(--sp-3); padding: var(--sp-3); border: 1px solid var(--rule-strong); background: var(--paper2); }
+/* Stufe 13 U6: Einfach zeigt nur Bild, Stil, Regler, Speichern; die Schritte-Karte bleibt unsichtbar (objeasy.js arbeitet im Objekt-Modus weiter). */
+.oe-h { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.oe-h b { font: 700 var(--fs-3) var(--f-body); }
+.oe-h small { color: var(--ink2); font: 500 var(--fs-1) var(--f-mono); text-transform: uppercase; }
+.oe-list { list-style: none; margin: 0 0 var(--sp-3); padding: 0; display: grid; gap: var(--sp-2); }
+.oe-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-2); border: 1px solid transparent; opacity: .72; }
+.oe-row.now { opacity: 1; border-color: var(--ink); background: var(--paper); }
+.oe-row.done { opacity: 1; }
+.oe-row .btn { grid-column: 2; justify-self: start; }
+.oe-n { width: 26px; height: 26px; display: inline-grid; place-items: center; border: 1px solid var(--rule-strong); border-radius: 50%; font: 700 var(--fs-2) var(--f-mono); }
+.oe-n.on { background: var(--ink); color: var(--paper); }
+.oe-n .ic { width: 14px; height: 14px; }
+.oe-n.done { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.oe-t { display: grid; min-width: 0; }
+.oe-t b { font: 700 var(--fs-2) var(--f-body); }
+.oe-t small { color: var(--ink2); font-size: var(--fs-1); }
+.oe-seg { margin-bottom: var(--sp-2); }
+.oe-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.oe-chip { min-height: 32px; padding: 0 var(--sp-3); border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); font: 700 var(--fs-1) var(--f-mono); transition: transform var(--t-mid) var(--ease); }
+.oe-chip:hover { border-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .oe-chip { transition: none; } .oe-chip:hover { transform: none; } }
+
+/* 8b C: ruhiger. Schritte als Zeilen mit Haarlinie (kein Kasten), der aktuelle Schritt mit Marke links, Look-Chips als leise Flaechen */
+.oe-steps { padding: var(--sp-4) 0 var(--sp-4); border: 0; border-bottom: 1px solid var(--rule); background: transparent; }
+.oe-h { padding: 0 var(--sp-3); }
+.oe-h b { font: 600 var(--fs-4)/1.2 var(--f-body); letter-spacing: -.01em; }
+.oe-row { position: relative; padding: var(--sp-3); border: 0; transition: background-color var(--t-1) var(--ease-out); }
+.oe-row.now { background: var(--tint); box-shadow: inset 3px 0 0 var(--accent); }
+.oe-row:not(.now):not(.done) .oe-n { border-color: var(--rule); color: var(--ink2); }
+.oe-seg { margin: 0 var(--sp-3) var(--sp-2); }
+.oe-chips { padding: 0 var(--sp-3); }
+.oe-chip { border: 0; background: var(--tint); transition: background-color var(--t-1) var(--ease-out); }
+.oe-chip:hover { background: var(--tint-2); }
+.oe-chip:active { transform: translateY(1px); }
+.oe-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

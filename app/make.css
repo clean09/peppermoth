@@ -1,0 +1,50 @@
+/* DOT LAB - Stufe 9 A: Erzeuger (makesrc.js): Kacheln mit Bildvorschau, Dialog "Von Grund auf", Kennung.
+   Gestaltung wie 8b: Haarlinien statt Kaesten, Papier und Tinte, Signalrot nur bei der einen Hauptaktion; Farben nur ueber Tokens. */
+
+/* ---------- Kacheln (leerer Zustand und Dialog) ---------- */
+.mk-tiles { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: flex-end; }
+.mk-tile { display: grid; justify-items: start; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); text-align: left; cursor: pointer; transition: border-color var(--t-1) var(--ease-out), transform var(--t-1) var(--ease-out); }
+.mk-tile:hover { border-color: var(--ink); transform: translateY(-2px); }
+.mk-tile:active { transform: none; }
+.mk-tile b { font: 700 var(--fs-1) var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
+.mk-pvw { display: block; line-height: 0; box-shadow: 0 0 0 1px var(--rule); }
+.mk-pv { display: block; }
+
+/* ---------- Dialog "Von Grund auf" ---------- */
+.mk-dlg { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: var(--sp-5); background: color-mix(in srgb, var(--paper) 78%, transparent); transition: opacity var(--t-2) var(--ease-out); animation: mk-in var(--t-2) var(--ease-out); }
+.mk-dlg.out { opacity: 0; }
+.mk-dbox { width: min(640px, 100%); max-height: 100%; overflow: auto; display: grid; gap: var(--sp-5); padding: var(--sp-6); background: var(--paper); border: 1px solid var(--ink); box-shadow: var(--float); }
+.mk-dh { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-4); }
+.mk-dh .se-k { margin: 0 0 var(--sp-2); font: 700 var(--fs-1) var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); }
+.mk-dt { margin: 0; font: 700 var(--fs-5)/1.02 var(--font-display); letter-spacing: -.045em; text-transform: none; color: var(--ink); }
+.mk-dbody { display: grid; gap: var(--sp-5); }
+.mk-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--sp-4); align-items: center; }
+.mk-l { font: 700 var(--fs-1) var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); }
+.mk-hint { margin: 0; padding-top: var(--sp-4); border-top: 1px solid var(--rule); font: 500 var(--fs-1) var(--f-mono); letter-spacing: .02em; color: var(--ink2); }
+@keyframes mk-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 860px) { .mk-dbox { padding: var(--sp-5); } .mk-row { grid-template-columns: 1fr; gap: var(--sp-2); } .mk-dt { font-size: var(--fs-4); } }
+
+/* ---------- Karte "Erzeuger": Kennung als Mono-Etikett ---------- */
+.mk-nm { margin: var(--sp-4) 0 0; font: 700 var(--fs-3)/1.2 var(--font-display); letter-spacing: -.01em; color: var(--ink); }
+.mk-code { margin: var(--sp-1) 0 0; font: 500 var(--fs-1) var(--f-mono); letter-spacing: .08em; color: var(--ink2); user-select: all; }
+.st-i.st-make b { letter-spacing: .06em; }
+
+@media (prefers-reduced-motion: reduce) { .mk-dlg { animation: none; transition: none; } .mk-tile { transition: none; } .mk-tile:hover { transform: none; } }
+body.calm .mk-dlg, body.calm .mk-tile { transition: none; animation: none; }
+
+/* ---------- Stufe 9 E: Szenen-Kacheln, Saeen ---------- */
+.mk-scenes { align-items: stretch; }
+.mk-scene { width: 124px; align-content: start; }
+.mk-scene small { font: 500 var(--fs-1) var(--f-mono); letter-spacing: .02em; text-transform: none; color: var(--ink2); line-height: 1.3; }
+.mk-hand { margin-top: var(--sp-3); }
+.mk-hand .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.mk-seedinfo { margin: var(--sp-2) 0 0; }
+.mk-sow { position: absolute; inset: 0; z-index: 5; touch-action: none; cursor: crosshair; outline: 2px solid var(--accent); outline-offset: -2px; }
+.mk-sow[hidden] { display: none; }
+.mk-sow-ring { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border: 1.5px solid var(--accent); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; }
+.mk-sow-ring::before, .mk-sow-ring::after { content: ''; position: absolute; background: var(--accent); left: 50%; top: 50%; }
+.mk-sow-ring::before { width: 1.5px; height: 40px; transform: translate(-50%, -50%); }
+.mk-sow-ring::after { height: 1.5px; width: 40px; transform: translate(-50%, -50%); }
+.mk-sow-ring.on { opacity: 1; }
+@media (max-width: 860px) { .mk-scene { width: 84px; } .mk-scene small { display: none; } }
+.mk-dbody .mk-scene { width: auto; min-width: 100px; }

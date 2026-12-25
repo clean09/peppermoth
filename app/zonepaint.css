@@ -1,0 +1,34 @@
+/* DOT LAB - Stufe 8 Z2: Zone malen (zonepaint.js). Farben nur ueber Tokens; Bewegung nur transform/opacity. */
+.zp-cap { position: absolute; inset: 0; z-index: 5; touch-action: none; cursor: none; }
+.zp-cap[hidden] { display: none; }
+.zp-ring { position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0;
+  border: 2px solid var(--fix-paper); box-shadow: 0 0 0 1px var(--fix-ink), inset 0 0 0 1px var(--fix-ink); }
+.zp-ring.on { opacity: 1; }
+.zp-ring.erase { border-style: dashed; }
+.zp-bar { position: absolute; left: 50%; bottom: 12px; z-index: 30; display: grid; gap: var(--sp-3); width: min(560px, calc(100% - 24px)); padding: var(--sp-3) var(--sp-4); transform: translateX(-50%);
+  border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); box-shadow: var(--float); }
+.zp-bar[hidden] { display: none; }
+.zp-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); min-width: 0; }
+.zp-t { font: 700 var(--fs-2) var(--f-mono); text-transform: uppercase; margin-right: var(--sp-2); }
+.zp-seg { min-height: 34px; padding: 0 var(--sp-4); border: 1px solid var(--rule-strong); border-radius: 0; background: var(--paper); color: var(--ink); font: 700 var(--fs-2) var(--f-body); cursor: pointer; }
+.zp-seg.on { background: var(--ink); color: var(--paper); }
+.zp-seg:focus-visible, .zp-it:focus-visible, .zp-sel:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.zp-rng { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 var(--sp-3); flex: 1 1 140px; min-width: 120px; font: 700 var(--fs-2) var(--f-body); }
+.zp-rng output { justify-self: end; color: var(--ink2); font: 500 var(--fs-1) var(--f-mono); }
+.zp-rng input { grid-column: 1 / -1; width: 100%; min-height: 28px; }
+.zp-sel { flex: 1 1 140px; min-width: 0; min-height: 34px; border: 1px solid var(--rule-strong); border-radius: 0; background: var(--paper); color: var(--ink); font: 700 var(--fs-2) var(--f-body); }
+.zp-menu { position: absolute; z-index: 40; display: grid; gap: 0; max-height: calc(100% - 60px); overflow: auto; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); box-shadow: var(--float); animation: zp-in var(--t-fast) var(--ease); }
+@keyframes zp-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.zp-q { margin: 0; padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--rule); font: 700 var(--fs-3) var(--f-body); }
+.zp-sub { margin: 0; padding: var(--sp-2) var(--sp-4); border-top: 1px solid var(--rule); color: var(--ink2); font: 700 var(--fs-1) var(--f-mono); text-transform: uppercase; }
+.zp-hint { margin: 0; padding: var(--sp-3) var(--sp-4); color: var(--ink2); font: 500 var(--fs-2) var(--f-body); }
+.zp-list { display: grid; max-height: 240px; overflow: auto; }
+.zp-it { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: var(--sp-3) var(--sp-4); border: 0; border-top: 1px solid var(--rule); background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: 500 var(--fs-3) var(--f-body); }
+.zp-it:first-child, .zp-q + .zp-it { border-top: 0; }
+.zp-it b { font-weight: 700; }
+.zp-it small { color: var(--ink2); font: 500 var(--fs-2) var(--f-body); }
+.zp-it:hover { background: var(--paper3); }
+.zp-it.small { min-height: 40px; flex-direction: row; justify-content: space-between; align-items: center; }
+.zn-paint .btn { flex: 1 1 auto; }
+@media (max-width: 420px) { .zp-t { display: none; } .zp-bar { bottom: 6px; padding: var(--sp-2) var(--sp-3); } .zp-rng { flex-basis: 100px; } }
+@media (prefers-reduced-motion: reduce) { .zp-menu { animation: none; } }

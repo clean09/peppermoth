@@ -1,0 +1,28 @@
+/* DOT LAB - Stufe 8 B2: Hineingehen (objedit.js). Farben nur ueber Tokens; Bewegung nur transform/opacity; prefers-reduced-motion ohne Bewegung. */
+.objbar { position: absolute; left: var(--sp-4); right: var(--sp-4); top: var(--sp-4); z-index: 7; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) var(--sp-3); background: var(--panel); color: var(--ink); border: 1px solid var(--rule-strong); box-shadow: var(--float); pointer-events: auto; }
+.objbar.in { animation: ob-in var(--t-mid) var(--ease) both; }
+@keyframes ob-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+.ob-flex { flex: 1 1 8px; }
+.ob-back, .ob-opt, .ob-crumb { min-height: 32px; display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3); border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); font: 700 var(--fs-2) var(--f-mono); }
+.ob-back { background: var(--ink); color: var(--paper); }
+.ob-back kbd { padding: 0 4px; border: 1px solid currentColor; font: 500 var(--fs-1) var(--f-mono); }
+.ob-back:hover, .ob-opt:hover { border-color: var(--ink); }
+.ob-opt[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.ob-ic { width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 50%; }
+.ob-opt[aria-pressed="true"] .ob-ic { background: currentColor; }
+.ob-path { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.ob-crumb { border-color: transparent; background: none; padding: 0 var(--sp-2); text-decoration: underline; text-underline-offset: 3px; }
+.ob-crumb:hover { color: var(--accent-text); }
+.ob-sep { color: var(--ink2); }
+.ob-name { max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--fs-3) var(--f-body); }
+.objveil { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; background: color-mix(in srgb, var(--paper) 72%, transparent); backdrop-filter: saturate(.45); opacity: 0; transition: opacity var(--t-mid) var(--ease); }
+.objveil.on { opacity: 1; }
+.objveil.solo { background: var(--paper); backdrop-filter: none; }
+.objnote { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2) var(--sp-3); margin: 0 0 var(--sp-3); padding: var(--sp-3); border: 1px solid var(--rule-strong); background: var(--paper2); }
+.objnote .on-t { display: grid; min-width: 0; }
+.objnote small { color: var(--ink2); font: 500 var(--fs-1) var(--f-mono); text-transform: uppercase; }
+.objnote .on-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.objnote .on-d { grid-column: 1 / -1; color: var(--ink2); font-size: var(--fs-2); }
+body.obj-edit .stage { box-shadow: inset 0 0 0 2px var(--accent); }
+@media (max-width: 860px) { .objbar { left: var(--sp-2); right: var(--sp-2); top: var(--sp-2); } .ob-opt span { white-space: nowrap; } .ob-back kbd { display: none; } .ob-name { max-width: 16ch; } }
+@media (prefers-reduced-motion: reduce) { .objbar.in { animation: none; } .objveil { transition: none; } }

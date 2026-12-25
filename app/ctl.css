@@ -1,0 +1,115 @@
+/* DotLab - Stufe 13 F1: gemeinsame Optik der Bedienelemente ctlstrip.js, ctlxy.js, ctlhist.js.
+   Nur Tokens aus :root (style.css), Haarlinien, keine Verlaeufe, keine Schatten. Aktiv = Signalrot-Marke.
+   Fallbackwerte hinter den Tokens gelten nur, wenn die Seite die Tokens nicht kennt (z. B. Vorfuehrseite ohne style.css). */
+.ctl { --ctl-mono: var(--font-mono, var(--f-mono, ui-monospace, Consolas, monospace)); display: grid; gap: var(--s2, var(--sp-3, 8px)); width: 100%; color: var(--ink); font: 600 var(--fs-1, 11px)/1.2 var(--ctl-mono); -webkit-user-select: none; user-select: none; }
+.ctl *, .ctl *::before, .ctl *::after { box-sizing: border-box; }
+.ctl-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3, 8px); min-height: 32px; }
+.ctl-label { color: var(--ink2); letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctl-num-wrap { display: grid; gap: 3px; min-width: 0; }
+.ctl-num-wrap > span { color: var(--ink2); letter-spacing: .03em; }
+.ctl-num { width: 72px; min-width: 0; min-height: 32px; padding: 0 var(--sp-2, 6px); border: 1px solid var(--rule-strong); border-radius: 0; background: transparent; color: var(--ink); font: 600 var(--fs-2, 12px) var(--ctl-mono); text-align: right; font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text; }
+.ctl-num:hover { border-color: var(--ink); }
+.ctl-num:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ctl-num[aria-invalid="true"] { border-color: var(--accent); }
+.ctl-scale { display: flex; justify-content: space-between; color: var(--ink2); font-variant-numeric: tabular-nums; }
+
+/* Die Tokens stammen aus style.css; auf der Vorfuehrseite (_test/stufe13/F1/demo.html) sind sie kopiert. */
+/* ---------- Bildleiste ---------- */
+.ctl-strip-track { position: relative; display: flex; height: var(--ctl-tile, 60px); border: 1px solid var(--rule-strong); background: var(--paper2); touch-action: none; cursor: ew-resize; outline: none; }
+.ctl-strip-track:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctl-tile { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-left: 1px solid var(--rule); pointer-events: none; }
+.ctl-tile:first-child { border-left: 0; }
+.ctl-tile canvas { display: block; width: 100%; height: 100%; opacity: 0; }
+.ctl-tile.is-ready canvas { opacity: 1; }
+.ctl-tile > b { position: absolute; left: 0; bottom: 0; padding: 1px 3px; background: var(--paper); color: var(--ink2); font: 600 var(--fs-1)/1.2 var(--ctl-mono); font-variant-numeric: tabular-nums; }
+.ctl-tile.is-near > b { color: var(--ink); border-bottom: 2px solid var(--accent); }
+.ctl-strip-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
+.ctl-strip-tip { position: absolute; bottom: calc(100% + 6px); padding: 2px 5px; background: var(--ink); color: var(--paper); font: 600 var(--fs-1, 11px)/1.3 var(--ctl-mono); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--t-1, 90ms) linear; }
+.ctl-strip.is-live .ctl-strip-tip { opacity: 1; }
+
+/* ---------- Zwei-Achsen-Feld ---------- */
+.ctl-xy-field { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1; margin: 0 auto; border: 1px solid var(--rule-strong); background: var(--paper2); touch-action: none; cursor: crosshair; overflow: hidden; }
+.ctl-xy-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ctl-xy-grid line { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ctl-xy-grid line.is-major { stroke: var(--rule-strong); }
+.ctl-xy-hx, .ctl-xy-vy { position: absolute; background: var(--ink2); opacity: .55; pointer-events: none; }
+.ctl-xy-hx { left: 0; right: 0; top: var(--py, 50%); height: 1px; }
+.ctl-xy-vy { top: 0; bottom: 0; left: var(--px, 50%); width: 1px; }
+.ctl-xy.is-live .ctl-xy-hx, .ctl-xy.is-live .ctl-xy-vy { background: var(--accent); opacity: 1; }
+.ctl-xy-def { position: absolute; left: var(--dx, 50%); top: var(--dy, 50%); width: 9px; height: 9px; margin: -4px 0 0 -4px; pointer-events: none; opacity: .7; }
+.ctl-xy-def::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 1px; background: var(--ink2); }
+.ctl-xy-def::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: var(--ink2); }
+.ctl-xy-lx, .ctl-xy-ly { position: absolute; padding: 1px 4px; background: var(--paper); color: var(--ink); font: 600 var(--fs-1, 11px)/1.3 var(--ctl-mono); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.ctl-xy-lx { bottom: 0; left: var(--px, 50%); transform: translateX(calc(var(--px, 50%) * -1)); }
+.ctl-xy-ly { left: 0; top: var(--py, 50%); transform: translateY(calc(var(--py, 50%) * -1)); }
+.ctl-xy-handle { position: absolute; left: var(--px, 50%); top: var(--py, 50%); width: 36px; height: 36px; margin: -18px 0 0 -18px; padding: 0; border: 0; background: transparent; outline: none; cursor: grab; }
+.ctl-xy-handle::before { content: ""; position: absolute; left: 12px; top: 12px; width: 12px; height: 12px; border: 1.5px solid var(--ink); background: var(--paper); }
+.ctl-xy.is-live .ctl-xy-handle { cursor: grabbing; }
+.ctl-xy.is-live .ctl-xy-handle::before { background: var(--accent); border-color: var(--ink); }
+.ctl-xy-handle:focus-visible::before { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ctl-xy-nums { display: flex; gap: var(--sp-4, 12px); justify-content: center; flex-wrap: wrap; }
+.ctl-xy-nums .ctl-num { width: 84px; }
+
+/* ---------- Tonwerte am Histogramm ---------- */
+.ctl-hist { padding-inline: 10px; }   /* die Marken an den Enden ragen mit ihrer Trefferflaeche 8 px ueber das Histogramm hinaus */
+.ctl-hist-plot { position: relative; height: var(--ctl-hist-h, 112px); border: 1px solid var(--rule-strong); background: var(--paper2); touch-action: none; cursor: ew-resize; }
+.ctl-hist-plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.ctl-hist-line { position: absolute; top: 0; bottom: 0; left: var(--p, 0%); width: 1px; background: var(--ink2); pointer-events: none; }
+.ctl-hist-line.is-active { background: var(--accent); width: 2px; margin-left: -1px; }
+.ctl-hist-rail { position: relative; height: 40px; margin: 0 1px; touch-action: none; }
+.ctl-hist-wedge { position: absolute; left: 0; right: 0; top: 0; height: 6px; border: 0; border-bottom: 1px solid var(--rule-strong); pointer-events: none; }
+.ctl-hist-wedge canvas { display: block; width: 100%; height: 100%; }
+.ctl-hist-mark { position: absolute; top: 4px; left: var(--p, 0%); width: 36px; height: 36px; margin-left: -18px; padding: 0; border: 0; background: transparent; outline: none; cursor: ew-resize; touch-action: none; color: var(--ink); }
+.ctl-hist-mark svg { position: absolute; left: 9px; top: 6px; width: 18px; height: 16px; overflow: visible; }
+@media (pointer: coarse) {   /* Stufe 14 D2B (B2-21): Trefferflaeche 44 px, die sichtbare Marke bleibt gleich gross */
+  .ctl-xy-handle { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  .ctl-xy-handle::before { left: 16px; top: 16px; }
+  .ctl-hist-mark { width: 44px; height: 44px; margin-left: -22px; }
+  .ctl-hist-mark svg { left: 13px; }
+}
+.ctl-hist-mark path { fill: var(--paper); stroke: currentColor; stroke-width: 1.5; stroke-linejoin: miter; }
+.ctl-hist-mark[data-m="black"] path { fill: var(--ink); }
+.ctl-hist-mark[data-m="mid"] path { fill: var(--ink2); stroke: var(--ink); }
+.ctl-hist-mark.is-active path, .ctl-hist-mark:focus-visible path { fill: var(--accent); stroke: var(--ink); }
+.ctl-hist-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.ctl-hist-tip { position: absolute; bottom: calc(100% + 4px); left: var(--p, 0%); transform: translateX(-50%); padding: 2px 5px; background: var(--ink); color: var(--paper); font: 600 var(--fs-1, 11px)/1.3 var(--ctl-mono); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--t-1, 90ms) linear; z-index: 2; }
+.ctl-hist-tip.is-on { opacity: 1; }
+.ctl-hist-out { display: grid; gap: 2px; }
+.ctl-hist-out > .ctl-label { min-height: 0; }
+.ctl-hist-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: var(--sp-3, 8px); }
+.ctl-hist-nums .ctl-num { width: 100%; }
+.ctl-btn { min-height: 32px; padding: 0 var(--sp-4, 12px); border: 1px solid var(--rule-strong); border-radius: 0; background: transparent; color: var(--ink); font: 600 var(--fs-1, 11px) var(--ctl-mono); letter-spacing: .03em; cursor: pointer; }
+.ctl-btn:hover { background: var(--tint); border-color: var(--ink); }
+.ctl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctl-btn kbd { margin-left: var(--sp-3, 8px); color: var(--ink2); font: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ctl *, .ctl *::before, .ctl *::after { transition: none !important; animation: none !important; }
+}
+@media (max-width: 480px) {
+  .ctl-xy-field { max-width: none; }
+  .ctl-strip-track { height: var(--ctl-tile-m, 52px); }
+}
+
+/* ---------- Einbau in die Seitenleiste (ctlbind.js) ---------- */
+.ctl-block { display: grid; gap: var(--s2, 8px); }
+.ctl-host { min-width: 0; }
+.row.sld > .ctl-host { grid-column: 1 / -1; order: 6; margin-bottom: var(--s1, 4px); }
+.ctl-strip.is-bare .ctl-strip-track { height: 52px; }
+.ctl-xy.is-side { grid-template-columns: minmax(0, 1fr) 92px; align-items: start; gap: var(--s3, 12px); }
+.ctl-xy.is-side .ctl-xy-field { max-width: none; margin: 0; }
+.ctl-xy.is-side .ctl-xy-nums { display: grid; gap: var(--s2, 8px); align-content: start; justify-content: stretch; }
+.ctl-xy.is-side .ctl-xy-nums .ctl-num { width: 100%; }
+.ctl-block .ctl-hist-plot { --ctl-hist-h: 88px; }
+.ctl-block .ctl-hist { padding-inline: 0; }   /* die Marken an den Enden ragen in den Panelrand */
+.ctl-block .ctl-label, .ctl-block .ctl-num-wrap > span { font: var(--tx-body); letter-spacing: 0; }
+.ctl-block .ctl-num { font: 600 var(--fs-1)/1.4 var(--ctl-mono); }
+.ctl-more { display: flex; align-items: center; gap: var(--s2, 8px); width: 100%; min-height: 28px; padding: var(--s1, 4px) 0; border: 0; background: none; color: var(--ink2); font: var(--tx-body-b, 600 12px/1.4 sans-serif); text-align: left; cursor: pointer; }
+.ctl-more:hover { color: var(--ink); }
+.ctl-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctl-more em { font: var(--tx-meta, 400 11px/1.4 monospace); font-style: normal; color: var(--accent-text); }
+.ctl-more::after { content: ""; width: 7px; height: 7px; margin: 0 var(--s1, 4px) 0 auto; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.ctl-more[aria-expanded="false"]::after { transform: translateY(0) rotate(-45deg); }
+.ctl-legacy { display: grid; gap: var(--s3, 12px); }
+.ctl-legacy[hidden] { display: none; }
+@media (max-width: 480px) { .ctl-xy.is-side { grid-template-columns: minmax(0, 1fr) 88px; } }

@@ -1,0 +1,22 @@
+/* DOT LAB Stufe 8b E: Statuszeile (#hud, status.js). Ruhig: Mono, Namen in --ink2, Werte in --ink, Haarlinien zwischen den Teilen.
+   Rot nur beim Live-Punkt. Nichts animiert, Zahlen springen hart. Lädt nach style.css und mobile.css. */
+:root {
+  --st-pad: 9px;
+  --st-bg: color-mix(in srgb, var(--paper) 88%, transparent);
+}
+.hud { flex-wrap: nowrap; max-width: calc(100% - 20px); overflow: hidden; white-space: nowrap; background: var(--st-bg); border-color: var(--rule); font-weight: 400; font-size: var(--fs-1); letter-spacing: .02em; }
+.hud > .st-i { padding: 4px var(--st-pad); color: var(--ink2); border-right: 1px solid var(--rule); font-variant-numeric: tabular-nums; flex: none; }
+.hud > .st-i:last-child { border-right: 0; }
+.hud .st-i b { color: var(--ink); font-weight: 700; }
+.hud .st-size { min-width: 11ch; }
+.hud .st-style { color: var(--ink); }
+.hud .st-cells { min-width: 16ch; }
+.hud .st-lines { min-width: 12ch; }
+.hud .st-points { min-width: 13ch; }
+.hud .st-ms, .hud .st-fps { min-width: 6ch; text-align: right; }
+.hud .st-live { color: var(--accent-text); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+@media (max-width: 700px) {
+  .hud { --st-pad: 6px; }
+  .hud .st-size, .hud .st-cells, .hud .st-lines, .hud .st-points, .hud .st-ms, .hud .st-fps { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .hud, .hud * { animation: none; transition: none; } }

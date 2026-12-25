@@ -1,0 +1,66 @@
+/* ctl2.css - Stufe 13 F2: Griffe im Bild (.ch) und Misch-Feld (.cm). Nur Tokens, Haarlinien, keine Verlaeufe, Pillen oder Schatten. */
+
+/* ---------- Griffe im Bild ---------- */
+.ch { position: absolute; inset: 0; z-index: 6; pointer-events: none; font-family: var(--f-mono); }
+.ch[hidden] { display: none; }
+.ch-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ch-halo { fill: none; stroke: var(--paper); stroke-width: 3; stroke-linejoin: miter; }
+.ch-line { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: miter; }
+.ch-stem { stroke: var(--ink); stroke-width: 1; }
+.ch-guide { stroke: var(--accent); stroke-width: 1; }
+.ch.act .ch-line, .ch.act .ch-stem { stroke: var(--accent); }
+.ch-body { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; pointer-events: auto; cursor: move; touch-action: none; user-select: none; -webkit-user-select: none; outline: 0; background: transparent; }
+.ch-body.lock { cursor: not-allowed; }
+.ch-body:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Trefferflaeche 32 px (Touch 44 px), sichtbare Marke 11 px */
+.ch-h { position: absolute; left: 0; top: 0; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; background: transparent; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; outline: 0; }
+.ch-h[hidden] { display: none; }
+.ch-h::before { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: var(--ink); border: 1.5px solid var(--paper); box-sizing: border-box; }
+.ch-rot { cursor: grab; }
+.ch-rot::before { border-radius: 50%; }
+.ch-h:hover::before, .ch-h.act::before { background: var(--accent); }
+.ch-h:focus-visible::before { background: var(--accent); outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (pointer: coarse) { .ch-h { width: 44px; height: 44px; margin: -22px 0 0 -22px; } .ch-h::before { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; } }
+.ch-read { position: absolute; left: 0; top: 0; display: flex; flex-wrap: wrap; gap: 0 10px; max-width: min(92%, 420px); padding: 4px 8px; background: var(--paper); color: var(--ink2); border: 1px solid var(--rule-strong); font: 11px/1.5 var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.ch-read[hidden] { display: none; }
+.ch-read .on { color: var(--ink); font-weight: 700; }
+
+/* ---------- Misch-Feld ---------- */
+.cm-wrap { container-type: inline-size; }
+.cm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; font-family: var(--f-body); color: var(--ink); }
+.cm-field { position: relative; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.cm-svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+.cm-outline { fill: none; stroke: var(--ink); stroke-width: 1; }
+.cm-grid { stroke: var(--rule); stroke-width: 1; }
+.cm-tile { position: absolute; display: flex; flex-direction: column; cursor: default; }
+.cm-pick { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--rule-strong); background: var(--paper2); cursor: pointer; line-height: 0; touch-action: manipulation; }
+.cm-pick:hover { border-color: var(--ink); }
+.cm-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cm-cv { display: block; width: 100%; background: var(--paper2); }
+.cm-badge { position: absolute; left: 0; bottom: 0; padding: 1px 5px; background: var(--paper); color: var(--ink); font: 11px/1.4 var(--f-mono); font-variant-numeric: tabular-nums; border-top: 1px solid var(--rule-strong); border-right: 1px solid var(--rule-strong); }
+/* Liste unter dem Feld: Marke, voller Look-Name, Anteil. Die Kacheln im Feld tragen nur A bis D. */
+.cm-rows { display: grid; gap: 6px; }
+.cm-row { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) 76px; align-items: center; gap: 8px; }
+.cm-key { font: 700 12px/1 var(--f-mono); color: var(--ink); }
+.cm-sel { width: 100%; min-width: 0; height: 32px; padding: 0 6px; border: 1px solid var(--rule-strong); border-radius: 0; background: var(--paper); color: var(--ink); font: 12px/1 var(--f-body); text-overflow: ellipsis; cursor: pointer; }
+.cm-sel:hover { border-color: var(--ink); }
+.cm-sel:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.cm-pt { position: absolute; left: 0; top: 0; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; background: transparent; touch-action: none; cursor: grab; outline: 0; }
+.cm-pt::before { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--ink); border: 2px solid var(--paper); box-sizing: border-box; transform: rotate(45deg); }
+.cm-field.act .cm-pt::before, .cm-pt:focus-visible::before { background: var(--accent); }
+.cm-pt:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+@media (pointer: coarse) { .cm-pt { width: 44px; height: 44px; margin: -22px 0 0 -22px; } }
+.cm-side { display: grid; gap: 12px; align-content: start; }
+.cm-res { display: block; width: 100%; max-width: 360px; height: auto; border: 1px solid var(--rule-strong); background: var(--paper2); aspect-ratio: 4 / 3; }
+.cm-num { display: flex; align-items: center; gap: 6px; font: 11px/1 var(--f-mono); color: var(--ink2); }
+.cm-num em { font-style: normal; }
+.cm-num input { width: 100%; min-width: 0; height: 32px; padding: 0 6px; border: 1px solid var(--rule-strong); border-radius: 0; background: var(--paper); color: var(--ink); font: 12px/1 var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.cm-num input:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.cm-seg { display: flex; gap: 0; }
+.cm-segb { flex: 1; min-height: 32px; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: 0; background: var(--paper); color: var(--ink2); font: 12px/1 var(--f-body); cursor: pointer; }
+.cm-segb + .cm-segb { border-left: 0; }
+.cm-segb.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.cm-segb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@container (min-width: 560px) { .cm { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
+
+@media (prefers-reduced-motion: reduce) { .ch *, .cm * { transition: none !important; animation: none !important; } }

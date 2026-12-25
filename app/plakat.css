@@ -1,0 +1,36 @@
+/* Stufe 12 E: Plakat-Hilfe (R10), Motiv vor/hinter der Schrift (R11), Ornament als Zone (R12), Schrift als Textur (R13), Plakat-Schnellbau (J13). Farben nur über Tokens. */
+.kit-tools { display: grid; gap: var(--sp-4); margin-top: var(--sp-3); min-width: 0; }
+.kit-tools:empty { display: none; }
+.pl-tools { display: grid; gap: var(--sp-4); min-width: 0; }
+.pl-grp { display: grid; gap: var(--sp-2); min-width: 0; }
+.pl-cap { font: 700 var(--fs-1) var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); }
+.pl-bs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); min-width: 0; }
+.pl-bs > .pl-b[data-pl-k], .pl-bs > .pl-b[aria-pressed] { flex: 1 1 calc(50% - 4px); }
+.pl-lab { font: 500 var(--fs-1) var(--f-body); color: var(--ink2); }
+.pl-b { min-height: 34px; padding: 0 var(--sp-4); border: 1px solid var(--rule-strong); border-radius: 0; background: var(--paper); color: var(--ink); font: 700 var(--fs-1) var(--f-mono); letter-spacing: .04em; cursor: pointer; transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
+.pl-b:hover:not(:disabled) { border-color: var(--ink); }
+.pl-b:active:not(:disabled) { transform: translateY(1px); }
+.pl-b[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pl-b:disabled { color: var(--ink2); border-color: var(--rule); cursor: default; }
+.pl-b[hidden], .pl-note[hidden] { display: none; }
+.pl-b:focus-visible, .pl-sel:focus-visible, .pl-f input:focus-visible, .pl-f select:focus-visible, .pl-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pl-main:not(:disabled):not([aria-pressed="true"]) { border-color: var(--ink); }
+.pl-sel { min-height: 34px; max-width: 100%; padding: 0 var(--sp-3); border: 1px solid var(--rule-strong); border-radius: 0; background: var(--paper); color: var(--ink); font: 500 var(--fs-2) var(--f-body); }
+.pl-note { margin: 0; font: 500 var(--fs-1)/1.3 var(--f-body); color: var(--ink2); }
+/* Dialog „Plakat“ */
+.pl-dlg { padding: 0; width: min(92vw, 400px); max-height: 92vh; overflow: auto; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); box-shadow: var(--float); }
+.pl-dlg::backdrop { background: color-mix(in srgb, var(--black) 55%, transparent); }
+.pl-dh { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-5); border-bottom: 1px solid var(--rule); font: 700 var(--fs-3) var(--font-ui); }
+.pl-x { width: 34px; min-height: 34px; border: 0; background: none; color: var(--ink); font: 500 var(--fs-4) var(--f-body); cursor: pointer; }
+.pl-x:hover { background: var(--tint-2); }
+.pl-db { display: grid; gap: var(--sp-4); padding: var(--sp-5); }
+.pl-srcline { margin: 0; font: 500 var(--fs-2)/1.4 var(--f-body); color: var(--ink2); }
+.pl-f { display: grid; gap: var(--sp-2); }
+.pl-f > span { font: 700 var(--fs-1) var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); }
+.pl-f input, .pl-f select { min-height: 38px; padding: 0 var(--sp-3); border: 1px solid var(--rule-strong); border-radius: 0; background: var(--paper); color: var(--ink); font: 500 var(--fs-3) var(--f-body); min-width: 0; }
+.pl-df { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5) var(--sp-5); border-top: 1px solid var(--rule); }
+.pl-dlg .pl-main { background: var(--accent); border-color: var(--ink); color: var(--on-accent); }
+@media (prefers-reduced-motion: reduce) {
+  .pl-b { transition: none; }
+  .pl-b:active:not(:disabled) { transform: none; }
+}

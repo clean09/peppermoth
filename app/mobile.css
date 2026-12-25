@@ -1,0 +1,102 @@
+/* iPhone / schmale Bildschirme (Stufe B im IPHONE-PLAN.md).
+   Alles hier gilt nur bis 600 px Breite oder unter html.ios-app; die Desktop-Ansicht bleibt unberührt.
+   Farben nur über Tokens aus style.css. */
+
+/* ---------- Grundverhalten für den Finger (nur App-Hülle und Handy) ---------- */
+html.ios-app, html.ios-app body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+html.ios-app { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html.ios-app body { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+html.ios-app input, html.ios-app textarea, html.ios-app select { -webkit-user-select: text; user-select: text; font-size: 16px; }   /* 16 px: iOS zoomt sonst beim Fokussieren */
+html.ios-app .cursor, html.ios-app .grain, html.ios-app .reg, html.ios-app .marquee { display: none !important; }
+
+/* Nur Windows: Hintergrund setzen, Ordner-Stapelverarbeitung, Windows-Karte (tools/ios.js blendet zusätzlich per Text aus) */
+html.ios-app [data-win-only], html.ios-app .win-only { display: none !important; }
+html.ios-app .modesw button[data-mode="lab"] { display: none; }
+html.ios-app .modesw { grid-template-columns: repeat(2, 1fr); }
+html.ios-app .modesw .ms-ink { width: 50%; }
+
+@media (max-width: 600px) {
+  :root { --m-tap: 44px; --m-top: 0px; }
+
+  /* Rahmen: eine Spalte, kein Seiten-Scrollen */
+  html, body { overflow: hidden; width: 100%; max-width: 100%; }
+  .app { padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left)); gap: 6px; grid-template-rows: auto minmax(0, 1fr); }
+  body.decor .app { grid-template-rows: auto auto minmax(0, 1fr); }
+
+  /* Kopf: Titel + Arbeitsbereich in einer Zeile, darunter Aktionen im 4er-Raster */
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 10px; min-height: 0; }
+  .title { margin: 0; }
+  .t2 { font-size: var(--fs-3); white-space: nowrap; }
+  .modesw { margin: 0; min-width: 0; }
+  .modesw button { min-height: var(--m-tap); padding: 0 var(--sp-3); align-content: center; justify-items: center; text-align: center; }
+  .modesw b { font-size: var(--fs-2); }
+  .actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; }
+  .actions > * { min-width: 0; }
+  .actions .btn, .rndmenu .btn { width: 100%; min-height: var(--m-tap); padding: 0 var(--sp-2); font-size: var(--fs-1); }
+  .actions .btn.icon { min-width: 0; }
+  .rndmenu, .filemenu { display: contents; }
+  .rndmenu #btnLocks { display: none; }   /* Sperren bleibt am Desktop; hier zählt der Zufall-Knopf */
+  #btnUndo, #btnRedo { display: none; }
+  #btnRandom { display: inline-flex; }   /* style.css blendet ihn bis 860 px aus */
+  #btnExport { grid-column: span 2; }
+  .actions #btnVar { padding: 0 2px; letter-spacing: -.06em; }
+  .actions .btn { letter-spacing: -.02em; }
+  #btnRandom span { white-space: nowrap; }
+  .actions .btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fm-pop { position: fixed; left: 10px; right: 10px; top: auto; bottom: 10px; min-width: 0; max-width: none; max-height: 70dvh; overflow: auto; z-index: 90; }
+  .fm-item { min-height: var(--m-tap); }
+
+  /* Arbeitsfläche: Bild oben, Blatt unten */
+  .main { display: block; position: relative; min-height: 0; height: 100%; padding-bottom: 0; }
+  .work { margin: 0; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr); padding-bottom: 54px; transition: padding-bottom var(--t-mid) var(--ease); }
+  body.sheet-open .work { padding-bottom: calc(var(--m-sheet, 46dvh) + 6px); }
+  .work > *:not(.stagerow) { display: none; }   /* Schnappschuss-Leiste braucht Platz; im Menü „Datei“ und per Tastatur erreichbar */
+  .stagerow { grid-template-columns: minmax(0, 1fr); min-height: 0; height: 100%; }
+  .stagerow > :not(.stage) { display: none; }   /* Ebenenleiste: Platz fürs Bild */
+  .stage { height: 100%; box-shadow: none; border-width: 2px; }
+  .stage::before { opacity: .08; }
+
+  /* Werkzeugleiste: eine Zeile im Bild unten, einzeln wischbar */
+  .toolbar { left: 6px; right: 6px; bottom: 4px; box-shadow: none; transform: none; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; gap: 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: none; }
+  .toolbar::-webkit-scrollbar { display: none; }
+  .toolbar .tb { flex: none; min-width: var(--m-tap); min-height: 40px; }   /* 40 px hoch, damit die Leiste das Bild nicht anschneidet (fitView reserviert 40 px + Rand) */
+  .toolbar .tb.wide { min-width: 60px; }
+  .tb.wide#btnSplit { display: inline-flex; }
+  .toolbar .sep { flex: none; }
+  .hud { max-width: 70%; }
+
+  /* Blatt (Regler und Karten) */
+  .side { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: var(--m-sheet, 46dvh); border-width: 2px 0 0; box-shadow: none; padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(calc(100% - 48px)); transition: transform var(--t-mid) var(--ease); background: var(--paper); }
+  body.sheet-open .side { transform: none; }
+  .sheet-handle { height: 48px; min-height: 48px; touch-action: none; position: relative; }
+  .sheet-handle::before { content: ""; position: absolute; top: 6px; left: 50%; width: 44px; height: 4px; margin-left: -22px; background: var(--paper); opacity: .5; border-radius: 2px; }
+  .panels { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .toasts { right: 10px; left: 10px; bottom: 60px; }
+
+  /* Trefferflächen im Blatt: mindestens 44 px, Regler mit dem Finger ziehbar */
+  .side .btn, .side button { min-height: var(--m-tap); }
+  .side .btn.small, .side .btn.sm { min-height: var(--m-tap); }
+  .sc-t { min-height: var(--m-tap); }
+  .side input[type="range"] { min-height: 32px; touch-action: pan-y; }
+  .side input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; }
+  .side .row { min-height: var(--m-tap); }
+  .side input[type="checkbox"], .side input[type="radio"] { width: 24px; height: 24px; }
+  .side select, .side input[type="text"], .side input[type="number"] { min-height: var(--m-tap); }
+  .modpop { left: 10px !important; right: 10px !important; max-width: none; }
+}
+
+/* Hover darf nichts Wichtiges verbergen: auf Touch-Geräten ohne Hover Hinweise nicht an :hover binden */
+@media (hover: none) {
+  .btn:hover { transform: none; }
+}
+
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  .side, .work { transition: none; }
+}
+
+/* Diagnose-Blatt (Logo lange drücken) */
+.m-diag { position: fixed; inset: 0; z-index: 200; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--sp-3); padding: max(var(--sp-4), env(safe-area-inset-top)) var(--sp-4) max(var(--sp-4), env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); }
+.m-diag textarea { width: 100%; min-height: 0; resize: none; padding: var(--sp-3); border: 2px solid var(--ink); background: var(--paper2); color: var(--ink); font: var(--fs-1)/1.4 var(--f-mono); }
+.m-diag-btns { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.m-diag-btns .btn { flex: 1 1 auto; min-height: 44px; }

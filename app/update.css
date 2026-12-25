@@ -1,0 +1,71 @@
+/* Peppermoth - Stufe 16 U: Aktualisierungs-Dialog (update.js). Gleiche Tokens, Schriften und Knoepfe wie der Einstellungsdialog (settings.css); nur Tokens aus style.css. */
+.pm-upd { border: 0; padding: 0; background: var(--paper); color: var(--ink); box-shadow: var(--float); width: min(560px, calc(100vw - 32px)); max-height: min(86vh, 760px); text-align: left; overflow: hidden; }
+.pm-upd[open] { display: flex; flex-direction: column; }
+.pm-upd::backdrop { background: color-mix(in srgb, var(--ink) 40%, transparent); }
+.pu-headr { position: relative; flex: none; padding: var(--sp-6) calc(var(--sp-6) * 1.5) var(--sp-5); border-bottom: 1px solid var(--rule-strong); }
+.pu-eyebrow { margin: 0 0 var(--sp-3); font: 700 var(--fs-1)/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); }
+.pu-title { margin: 0; font: 700 var(--fs-6)/.95 var(--font-display); letter-spacing: -.045em; text-transform: uppercase; }
+.pu-x { position: absolute; top: var(--sp-5); right: var(--sp-5); min-height: 44px; padding: 0 var(--sp-4); background: none; border: 0; color: var(--ink2); font: 700 var(--fs-2)/1 var(--f-mono); cursor: pointer; }
+.pu-x:hover { color: var(--ink); }
+.pu-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pu-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; overscroll-behavior: contain; padding: var(--sp-5) calc(var(--sp-6) * 1.5) var(--sp-6); display: grid; gap: var(--sp-5); align-content: start; }
+/* Versionen als Typografie: installiert klein und ruhig, neu gross und in der Knallfarbe */
+.pu-vers { display: flex; align-items: flex-end; gap: var(--sp-5); flex-wrap: wrap; }
+.pu-kv { display: grid; gap: var(--sp-2); }
+.pu-k { font: 700 var(--fs-1)/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); }
+.pu-v { font: 700 var(--fs-5)/.95 var(--font-display); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.pu-two .pu-v { font-size: var(--fs-6); }
+.pu-v.pu-new { color: var(--accent-text); }
+.pu-arrow { position: relative; flex: none; align-self: center; width: 28px; height: 2px; margin-top: var(--sp-5); background: var(--ink2); }
+.pu-arrow::after { content: ''; position: absolute; right: 0; top: -4px; width: 9px; height: 9px; border-top: 2px solid var(--ink2); border-right: 2px solid var(--ink2); transform: rotate(45deg) translate(-3px, 3px); transform-origin: center; }
+.pu-status { margin: 0; font: 400 var(--fs-3)/1.5 var(--f-body); color: var(--ink); }
+.pu-status.pu-err { padding-left: var(--sp-4); border-left: 3px solid var(--accent); font-weight: 700; }
+.pu-notice { margin: 0; padding: var(--sp-4); border: 1px solid var(--rule-strong); font: 700 var(--fs-3)/1.4 var(--f-body); }
+.pu-notice.pu-warn { border-color: var(--accent); border-left-width: 3px; }
+.pu-meta { margin: 0; font: 700 var(--fs-2)/1.3 var(--f-mono); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.pu-h { margin: 0; font: 700 var(--fs-4)/1 var(--font-display); letter-spacing: -.045em; text-transform: uppercase; }
+.pu-notes { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-3); }
+.pu-notes li { position: relative; padding-left: var(--sp-5); font: 400 var(--fs-3)/1.45 var(--f-body); }
+.pu-notes li::before { content: ''; position: absolute; left: 0; top: .6em; width: 8px; height: 2px; background: var(--accent); }
+/* Fortschritt: duenner Balken, Fuellung waechst per transform */
+.pu-bar { position: relative; height: 10px; border: 1px solid var(--rule-strong); overflow: hidden; }
+.pu-fill { position: absolute; inset: 0; background: var(--accent); transform-origin: left center; transform: scaleX(var(--pf, 0)); transition: transform var(--t-fast) var(--ease); }
+.pu-bar[data-ind] .pu-fill { width: 35%; transform: none; animation: pu-ind 1.2s var(--ease) infinite; }
+@keyframes pu-ind { from { left: -35%; } to { left: 100%; } }
+.pu-bart { margin: 0; min-height: 1.4em; font: 700 var(--fs-2)/1.4 var(--f-mono); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.pu-restore { display: grid; gap: var(--sp-3); padding-top: var(--sp-5); border-top: 1px solid var(--rule); }
+.pu-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-3) var(--sp-5); align-items: center; }
+.pu-lab { display: grid; gap: var(--sp-1); }
+.pu-name { font: 700 var(--fs-3)/1.2 var(--f-body); letter-spacing: -.01em; }
+.pu-desc { font: 400 var(--fs-2)/1.45 var(--f-body); color: var(--ink2); }
+.pu-btn { min-height: 44px; }
+.pu-btn[hidden] { display: none; }
+.pu-confirm { display: grid; gap: var(--sp-4); padding: var(--sp-4) 0 0; border-top: 1px solid var(--rule-strong); }
+.pu-q { margin: 0; font: 700 var(--fs-3)/1.4 var(--f-body); }
+.pu-cbtns { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
+.pu-yes { background: var(--accent); color: var(--fix-ink); border-color: var(--accent); }
+.pu-yes:hover:not(:disabled) { border-color: var(--ink); }
+.pu-foot { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-4) calc(var(--sp-6) * 1.5); border-top: 1px solid var(--rule-strong); min-height: 44px; }
+.pu-foot:empty { padding-top: 0; padding-bottom: 0; border-top: 0; }
+@media (max-width: 640px) {
+  .pm-upd { width: calc(100vw - 32px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+  .pu-headr, .pu-foot { padding-left: var(--sp-5); padding-right: var(--sp-5); }
+  .pu-body { padding: var(--sp-5); }
+  .pu-title { font-size: var(--fs-5); padding-right: 88px; }
+  .pu-two .pu-v { font-size: var(--fs-5); }
+  .pu-row { grid-template-columns: minmax(0, 1fr); }
+  .pu-foot .btn { flex: 1 1 40%; }
+}
+@media (prefers-reduced-motion: reduce) { .pm-upd * { transition: none; animation: none; } .pu-bar[data-ind] .pu-fill { left: 0; width: 100%; opacity: .5; } }
+
+/* Freigabe R6: Hinweis auf eine neue Fassung. Eine ruhige Zeile unten links, kein Dialog; nur Tokens. */
+.pm-updhint { position: fixed; z-index: 60; left: var(--sp-5); bottom: var(--sp-5); display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; max-width: min(520px, calc(100vw - 2 * var(--sp-5))); padding: var(--sp-3) var(--sp-4); background: var(--paper); color: var(--ink); border: 1px solid var(--rule-strong); border-left: 3px solid var(--accent); box-shadow: var(--float); font: 400 var(--fs-3)/1.3 var(--f-body); animation: uh-in var(--t-fast) var(--ease); }
+.pm-updhint[hidden] { display: none; }
+.uh-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.uh-text { flex: 1 1 auto; min-width: 0; }
+.uh-v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.uh-btns { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
+.uh-btn { min-height: 44px; }
+@keyframes uh-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) { .pm-updhint { right: var(--sp-5); } .uh-btns { width: 100%; } .uh-btns .btn { flex: 1 1 40%; } }
+@media (prefers-reduced-motion: reduce) { .pm-updhint { animation: none; } }

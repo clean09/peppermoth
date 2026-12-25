@@ -1,0 +1,45 @@
+/* Leisten B: Werkzeugreihe oben rechts im Bild (toolrail.js) und der gemeinsame Hinweis (Name + Taste).
+   Alles gilt nur mit body.pm-cols; die Klasse setzt dock.js oberhalb von 860 px Breite, nicht im Labor. Sonst bleibt alles beim Alten (style.css, mobile.css).
+   Farben nur ueber Tokens; Bewegung nur Einblenden, nicht bei prefers-reduced-motion. */
+
+.toolrail { position: absolute; top: 8px; right: 12px; z-index: 7; display: flex; align-items: center; gap: 2px; }
+.tr-g { display: flex; align-items: center; gap: 2px; }
+.tr-g + .tr-g::before { content: ""; width: 1px; height: 16px; margin: 0 6px; background: var(--rule-strong); }
+
+.tr-btn { position: relative; display: grid; place-items: center; width: 28px; min-width: 0; height: 28px; padding: 0; border: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--ink2); font: inherit;
+  transition: background-color var(--t-1) var(--ease-out), color var(--t-1) var(--ease-out), border-color var(--t-1) var(--ease-out); }
+.tr-btn .ic { width: 16px; height: 16px; }
+.tr-btn:hover { background: var(--tint-2); color: var(--ink); border-color: var(--rule-strong); }
+.tr-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.toolrail .tr-btn[aria-pressed="true"] { background: var(--tint-2); color: var(--ink); border-color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.toolrail.is-empty .tr-btn { opacity: .38; cursor: default; }
+.toolrail.is-empty .tr-btn:hover { background: transparent; color: var(--ink2); border-color: var(--rule); }
+
+/* Einfach: nur das Noetige (Verschieben, Pipette, Linse) */
+.easy-mode .toolrail .tr-g2, .easy-mode .toolrail .tr-g4, .easy-mode .toolrail [data-tool="layer"], .easy-mode .toolrail #btnProbe { display: none; }
+
+/* Die Ansichtsleiste unten im Bild: links Abspielen, Zeitleiste, Stand merken, Vorher/Nachher; rechts Zoom. Ebenenleiste und Werkzeug-Aufklapper entfallen hier. */
+body.pm-cols #tbMoreWrap, body.pm-cols #btnLayers, body.pm-cols .toolbar > .sep { display: none; }
+body.pm-cols .toolbar { left: 0; right: 0; bottom: 0; transform: none; max-width: none; flex-wrap: nowrap; justify-content: flex-start; gap: 2px; padding: 0 10px; height: 40px; background: transparent; border: 0; box-shadow: none; }
+body.pm-cols .toolbar #btnPlay { order: 1; } body.pm-cols .toolbar #tlWrap { order: 2; } body.pm-cols .toolbar #btnSnap { order: 3; } body.pm-cols .toolbar #btnSplit { order: 4; }
+body.pm-cols .toolbar #btnZoomOut { order: 8; margin-left: auto; } body.pm-cols .toolbar #btnFit { order: 9; } body.pm-cols .toolbar #btnZoomIn { order: 10; }
+body.pm-cols .toolbar .tb { height: 28px; align-self: center; color: var(--ink2); }
+body.pm-cols .toolbar .tb:hover { color: var(--ink); }
+body.pm-cols .toolbar .tb[aria-pressed="true"] { background: var(--tint-2); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+
+/* Statuszeile oben mittig im Bild */
+body.pm-cols .hud { left: calc((100% - 330px) / 2); top: 8px; transform: translateX(-50%); min-height: 28px; max-width: calc(100% - 350px); background: transparent; border: 0; align-items: center; }   /* mittig in dem Streifen links der Werkzeugreihe */
+body.pm-cols .hud > * { padding: 0 var(--sp-3); border-right: 0; line-height: 28px; }
+
+/* Hinweis: Name und Taste, unter dem Knopf (Werkzeuge) oder daneben */
+.pm-tip { position: fixed; z-index: 9000; display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-3); max-width: 240px; padding: 6px 9px; transform: translateY(-50%);
+  background: var(--ink); color: var(--paper); pointer-events: none; }
+.pm-tip[data-side="bottom"] { transform: translateX(-50%); }
+.pm-tip[hidden] { display: none; }
+.pm-tip b { font: 600 var(--fs-2)/1.2 var(--f-body); white-space: nowrap; }
+.pm-tip kbd { font: 700 var(--fs-1)/1 var(--f-mono); padding: 2px 5px; border: 1px solid color-mix(in srgb, var(--paper) 45%, transparent); }
+.pm-tip small { flex-basis: 100%; font: var(--fs-1)/1.3 var(--f-mono); opacity: .7; }
+@media (prefers-reduced-motion: no-preference) { .pm-tip:not([hidden]) { animation: pmTipIn var(--t-2) var(--ease-out); } }
+@keyframes pmTipIn { from { opacity: 0; } to { opacity: 1; } }
+/* schmale Bildflaeche: die Statuszeile rueckt unter die Werkzeugreihe */
+@media (max-width: 1180px) { body.pm-cols .hud { left: auto; right: 12px; top: 42px; transform: none; max-width: calc(100% - 24px); } }

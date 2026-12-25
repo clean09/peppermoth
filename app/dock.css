@@ -1,0 +1,197 @@
+/* Leisten B: drei randlose Spalten ueber die ganze Hoehe, nur durch Haarlinien getrennt (dock.js).
+   Gilt nur mit body.pm-cols (oberhalb von 860 px Breite, nicht im Labor); darunter bleibt die Blatt-Ansicht aus style.css und mobile.css.
+   Farben nur ueber Tokens; Abstaende im 4-px-Raster; keine Schatten, keine runden Ecken ausser dem Punkt der Listen. */
+
+/* Rahmen: flache, niedrige Kopfzeile mit Haarlinie, Spalten bis an den Rand */
+body.pm-cols .app, body.pm-cols.decor .app { padding: 0; gap: 0; grid-template-rows: auto minmax(0, 1fr); }
+body.pm-cols .top { min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--rule-strong); }
+body.pm-cols .badge, body.pm-cols .marquee { display: none; }
+body.pm-cols .main { grid-template-columns: 288px minmax(0, 1fr) 352px; gap: 0; }
+@media (max-width: 1180px) { body.pm-cols .main { grid-template-columns: 248px minmax(0, 1fr) 312px; } }
+body.pm-cols .work { grid-column: 2; grid-row: 1; margin: 0; min-width: 0; }
+body.pm-cols .stage { border: 0; }
+
+/* ---------- links: Was? ---------- */
+.colL { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; border-right: 1px solid var(--rule-strong); background: var(--panel); }
+.cl-sec { flex: none; border-bottom: 1px solid var(--rule); }
+.cl-sec[hidden] { display: none; }
+.cl-h { margin: 0; }
+.cl-t { display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: 12px 16px 12px; border: 0; background: none; color: var(--ink); text-align: left; font: 700 var(--fs-3)/1 var(--f-body); }
+.cl-t:focus-visible, .cl-item:focus-visible, .cl-name:focus-visible, .cl-link:focus-visible, .cl-add:focus-visible, .cl-drop:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cl-chev { width: 6px; height: 6px; flex: none; margin: 0 2px 2px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--t-2) var(--ease-out); }
+.cl-sec[data-open="true"] .cl-chev { transform: rotate(45deg); }
+.cl-b { padding: 0 16px 16px; }
+.cl-b[hidden] { display: none; }
+.cl-stat { margin: 0 0 var(--sp-3); font: 400 var(--fs-1)/1.35 var(--f-mono); color: var(--ink2); overflow-wrap: anywhere; }
+.cl-drop { display: grid; gap: 4px; width: 100%; padding: 20px 12px; border: 1px dashed var(--rule-strong); border-radius: 0; background: transparent; color: var(--ink); text-align: center; transition: background-color var(--t-2) var(--ease-out), border-color var(--t-2) var(--ease-out); }
+.cl-drop b { font: 600 var(--fs-2)/1.3 var(--f-body); }
+.cl-drop small { font: 400 var(--fs-1)/1.3 var(--f-mono); color: var(--ink2); }
+.cl-drop:hover, .cl-drop.over { border-color: var(--ink); background: var(--tint); }
+.cl-row { display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); margin-top: var(--sp-4); }
+.cl-link { min-width: 28px; min-height: 28px; padding: 6px 0; border: 0; background: none; color: var(--ink2); font: 400 var(--fs-1)/1.2 var(--f-mono); text-decoration: underline 1px transparent; text-underline-offset: 3px; transition: color var(--t-1) var(--ease-out); }
+.cl-link:hover { color: var(--ink); text-decoration-color: currentColor; }
+.cl-link[hidden] { display: none; }
+.cl-link.wide { display: block; margin-top: var(--sp-2); }
+.cl-note { margin: 0; font: 400 var(--fs-1)/1.4 var(--f-mono); color: var(--ink2); }
+.cl-list { display: grid; }
+.cl-item, .cl-name { display: flex; align-items: center; gap: var(--sp-4); min-height: 28px; padding: 0; border: 0; background: none; color: var(--ink2); text-align: left; font: 500 var(--fs-2)/1.2 var(--f-mono); transition: color var(--t-1) var(--ease-out); }
+.cl-item { width: 100%; }
+.cl-item:hover, .cl-name:hover { color: var(--ink); }
+.cl-dot { flex: none; width: 7px; height: 7px; border: 1px solid var(--ink2); border-radius: 50%; transition: background-color var(--t-1) var(--ease-out), border-color var(--t-1) var(--ease-out); }
+.cl-item[aria-checked="true"] { color: var(--ink); }
+.cl-item[aria-checked="true"] .cl-dot { background: var(--accent); border-color: var(--accent); }
+.cl-add { min-height: 28px; margin-top: var(--sp-3); padding: 6px 0; border: 0; background: none; color: var(--ink); font: 600 var(--fs-2)/1.2 var(--f-mono); text-decoration: underline 1px var(--rule-strong); text-underline-offset: 4px; }
+.cl-add:hover { text-decoration-color: var(--ink); }
+.cl-foot { display: flex; gap: var(--sp-5); margin-top: auto; padding: 8px 16px 12px; border-top: 1px solid var(--rule); }
+
+/* ---------- rechts: Wie? ----------
+   Kopf: "Einstellungen" mit dem Namen des links Gewaehlten (Mono). Darunter zuerst das Gewaehlte (Stilart oder Baustein), dann feste, einklappbare Abschnitte
+   (Anpassen, Farbe, Sonderabschnitte, Ebenen, Ausgabe) nur mit Haarlinie. Die Karten bleiben dieselben Elemente; Reihenfolge ueber order. */
+body.pm-cols #side { grid-column: 3; grid-row: 1; z-index: 3; border: 0; border-left: 1px solid var(--rule-strong); }
+.col-h { display: flex; align-items: baseline; gap: var(--sp-4); flex: none; padding: 14px 16px 12px; border-bottom: 1px solid var(--rule); font: 700 var(--fs-3)/1 var(--f-body); }
+.col-sub { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--fs-1)/1 var(--f-mono); color: var(--ink2); }
+.rs-reset { flex: none; min-height: 24px; padding: 0; border: 0; background: none; color: var(--ink2); font: 400 var(--fs-1)/1 var(--f-mono); text-decoration: underline 1px transparent; text-underline-offset: 3px; }
+.rs-reset:hover { color: var(--ink); text-decoration-color: currentColor; }
+.rs-reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rs-reset[hidden] { display: none; }
+
+body.pm-cols #panels { display: flex; flex-direction: column; }
+body.pm-cols #panels > * { flex: none; }
+body.pm-cols #panels .stack { display: contents; }
+body.pm-cols .stackbar, body.pm-cols .objnote, body.pm-cols .oe-steps { order: -1; }
+body.pm-cols .stackbar { position: sticky; top: 0; height: 0; padding: 0; border: 0; overflow: visible; }
+body.pm-cols .stackbar > :not(.addpop) { display: none; }
+body.pm-cols .addpop { top: 0; }
+body.pm-cols #side .scard { order: 30; position: static; border: 0; border-bottom: 1px solid var(--rule); background: transparent; box-shadow: none; }
+body.pm-cols #side .scard::before { display: none; }
+body.pm-cols #side .scard.rs-sel { order: 0; }
+body.pm-cols #side .scard[data-card="img"] { order: 10; }
+body.pm-cols #side .scard.rs-color { order: 20; }
+body.pm-cols #side .scard[data-card="media"] { order: 41; }
+body.pm-cols #side .scard[data-card="export"] { order: 50; }
+body.pm-cols #side .scard[data-card="desktop"] { order: 51; }
+body.pm-cols #side .scard.rs-off, body.pm-cols #side .scard[data-card="library"], body.pm-cols.easy-mode #side .scard[data-card="src"] { display: none; }
+body.pm-cols #side .scard.rs-sel[data-card="style"] > .sc-h, body.pm-cols #side .scard.rs-sel[data-card="easy"] > .sc-h { display: none; }
+body.pm-cols #side .scard.rs-sel[data-kind="fx"] > .sc-h { box-shadow: inset 2px 0 0 var(--accent); }
+body.pm-cols #side .scard.rs-sel .sc-chev { display: none; }
+
+/* Abschnittskopf: kleines Dreieck + Titel */
+body.pm-cols #side .sc-h { gap: var(--sp-3); min-height: 36px; padding: 0 16px; }
+body.pm-cols #side .sc-t, body.pm-cols #side .scard[data-kind="fx"] .sc-t { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "c n"; align-items: center; gap: 0 var(--sp-3); padding: 9px 0; }
+body.pm-cols #side .sc-chev { grid-area: c; width: 6px; height: 6px; margin: 0 2px 2px 0; border-width: 0 1.5px 1.5px 0; }
+body.pm-cols #side .sc-name, body.pm-cols #side .scard[data-open="true"] .sc-name { font: 700 var(--fs-3)/1.2 var(--f-body); }
+body.pm-cols #side .scard[data-kind="fx"] .sc-name { font-size: var(--fs-3); }
+body.pm-cols #side .sc-hint, body.pm-cols #side body.pm-cols #side .panel { padding: 0 16px 14px; }
+body.pm-cols #side .rs-color .sc-subh, body.pm-cols #side .rst-row { display: none; }
+body.pm-cols #side .panel[data-panel="src"] .tiles, body.pm-cols #side .panel[data-panel="src"] .srcinfo { display: none; }
+body.pm-cols #side .panel .hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Ebenen: dieselbe Leiste aus stage.js, jetzt Abschnitt zwischen Farbe und Ausgabe */
+body.pm-cols #panels > .lystrip, body.pm-cols #panels > .lystrip.collapsed { order: 40; flex: none; align-self: stretch; width: auto; max-height: none; border: 0; border-bottom: 1px solid var(--rule); }
+body.pm-cols #panels > .lystrip .lys-h { min-height: 36px; padding: 0 12px 0 16px; border: 0; background: none; }
+body.pm-cols #panels > .lystrip .lys-toggle { gap: var(--sp-3); min-height: 36px; padding: 0; font: 700 var(--fs-3)/1.2 var(--f-body); letter-spacing: 0; text-transform: none; }
+body.pm-cols #panels > .lystrip.collapsed .lys-toggle b { display: inline; }
+
+/* Zeilenraster: Beschriftung | Zahl (Mono) | duenne Linie mit kleinem Griff; alles ca. 28 px hoch */
+body.pm-cols #side .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 0 12px; min-height: 28px; align-items: center; }
+body.pm-cols #side .row > label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink2); font: 400 var(--fs-2)/1.2 var(--f-body); }
+body.pm-cols #side .row select, body.pm-cols #side .row input[type=text], body.pm-cols #side .row input[type=number] { grid-column: 2; height: 28px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--rule-strong); background: transparent; font: 500 var(--fs-2) var(--f-mono); }
+body.pm-cols #side .row .seg, body.pm-cols #side .row .shapes { grid-column: 1 / -1; }
+body.pm-cols #side .seg { border-color: var(--rule); }
+body.pm-cols #side .seg button { min-height: 28px; }
+body.pm-cols #side .row input[type=color] { grid-column: 2; justify-self: end; width: 28px; height: 20px; border-color: var(--rule-strong); }
+body.pm-cols #side .row.inline { grid-template-columns: minmax(0, 1fr) auto; }
+body.pm-cols #side .tog input { width: 28px; height: 16px; }
+body.pm-cols #side .tog input::after { top: 2px; left: 2px; width: 10px; height: 10px; }
+body.pm-cols #side .tog input:checked { background: var(--ink); }
+body.pm-cols #side .tog input:checked::after { transform: translateX(12px); background: var(--paper); box-shadow: none; }
+body.pm-cols #side .row.sld { grid-template-columns: minmax(0, 1fr) 7ch minmax(0, 1.2fr); position: relative; }
+body.pm-cols #side .row.sld > label { grid-column: 1; }
+body.pm-cols #side .row.sld > .numb, body.pm-cols #side .row.sld > output { grid-column: 2; grid-row: 1; width: auto; font: 500 var(--fs-1) var(--f-mono); }
+body.pm-cols #side .row.sld > .sl { grid-column: 3; grid-row: 1; margin: 0; }
+body.pm-cols #side .row.sld > .keyb, body.pm-cols #side .row.sld > .modb { position: absolute; top: 4px; z-index: 3; background: var(--paper); }
+body.pm-cols #side .row.sld > .modb { right: 0; } body.pm-cols #side .row.sld > .keyb { right: 26px; }
+body.pm-cols #side .row.sld > .ctl-host { grid-column: 1 / -1; grid-row: 2; }
+body.pm-cols #side .sl input::-webkit-slider-thumb { background: radial-gradient(circle, var(--ink) 0 3.5px, transparent 4px) center / 14px 14px no-repeat; }
+body.pm-cols #side .sl input::-moz-range-thumb { background: radial-gradient(circle, var(--ink) 0 3.5px, transparent 4px) center / 14px 14px no-repeat; }
+
+/* Knoepfe flach mit Haarlinie, "Wirkt auf" als Textzeile */
+body.pm-cols #side .btn { min-height: 28px; padding: 0 10px; border-color: var(--rule); font-size: var(--fs-1); }
+body.pm-cols #side .btn:hover:not(:disabled) { border-color: var(--rule-strong); }
+body.pm-cols #side .zn-chip-wrap { margin-top: 0; padding-top: 0; border-top: 0; }
+body.pm-cols #side .zn-chip { min-height: 28px; padding: 0; border: 0; background: transparent; }
+body.pm-cols #side .zn-chip:hover { transform: none; background: transparent; }
+.sc-ico { display: none; }
+.sc-ico { display: none; }
+body.pm-cols .panel[data-panel="style"] .modes { display: none; }
+body.pm-cols #side .panel, body.pm-cols #side .grp-b { display: grid; gap: 2px; }
+body.pm-cols #side .row.sld > .numb, body.pm-cols #side .row.sld > output { align-self: center; margin: 0; }
+body.pm-cols #side .scard[data-kind="fx"] .sc-acts .btn { min-width: 28px; }
+body.pm-cols #side .row.sld > .numb, body.pm-cols #side .row.sld > output { height: 28px; line-height: 28px; }
+body.pm-cols.easy-mode #side .rs-color { display: none; }
+
+/* Bausteine links: gewaehlt (Punkt, Schrift hell) ist etwas anderes als eingeschaltet (kleiner Schalter am Zeilenende) */
+.cl-fx { display: grid; grid-template-columns: minmax(0, 1fr) 24px 24px 24px; align-items: center; }
+.cl-fx .cl-name { width: 100%; min-width: 0; }
+.cl-fx .cl-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-fx.sel .cl-name, .cl-name[aria-checked="true"] { color: var(--ink); }
+.cl-name[aria-checked="true"] .cl-dot { background: var(--accent); border-color: var(--accent); }
+.cl-mv, .cl-pw { display: grid; place-items: center; width: 24px; height: 28px; padding: 0; border: 0; background: none; color: var(--ink2); }
+.cl-mv { opacity: 0; }
+.cl-fx:hover .cl-mv:not(:disabled), .cl-fx:focus-within .cl-mv:not(:disabled) { opacity: 1; }
+.cl-mv:disabled { opacity: 0 !important; cursor: default; }
+.cl-mv:hover, .cl-pw:hover { color: var(--ink); }
+.cl-mv:focus-visible, .cl-pw:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cl-mv .ic, .cl-pw .ic { width: 14px; height: 14px; }
+.cl-pw[aria-checked="false"] { color: var(--ink2); opacity: .6; }
+.cl-pw[aria-checked="true"] { color: var(--ink); }
+.cl-fx.off .cl-name { color: var(--ink2); text-decoration: line-through 1px; }
+
+/* Reglerzeile: Keyframe- und LFO-Knopf haben eigene Spalten rechts der Linie, beim Ueberfahren verschiebt oder verdeckt sich nichts */
+body.pm-cols #side .row.sld { grid-template-columns: minmax(0, 1fr) 7ch minmax(0, 1.2fr) 22px 22px; gap: 0 6px; }
+body.pm-cols #side .row.sld > .keyb, body.pm-cols #side .row.sld > .modb { position: relative; top: auto; right: auto; grid-row: 1; background: transparent; align-self: center; justify-self: center; }
+body.pm-cols #side .row.sld > .keyb { grid-column: 4; }
+body.pm-cols #side .row.sld > .modb { grid-column: 5; }
+body.pm-cols #side .row.sld > .ctl-host { grid-column: 1 / -1; }
+
+/* Untertitel in der Spalte (Gruppen, auch in Farbe): ein Dreieck links, eine Schrift */
+body.pm-cols #side .grp { margin: var(--sp-3) 0 0; border-top: 1px solid var(--rule); }
+body.pm-cols #side .grp-h { display: flex; align-items: center; gap: var(--sp-3); min-height: 32px; padding: 0; font: 600 var(--fs-2)/1.2 var(--f-body); letter-spacing: 0; text-transform: none; }
+body.pm-cols #side .grp-h::after { content: none; }
+body.pm-cols #side .grp-h::before { content: ""; flex: none; width: 5px; height: 5px; margin: 0 2px 2px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform var(--t-2) var(--ease-out); }
+body.pm-cols #side .grp.closed .grp-h::before { transform: rotate(-45deg); }
+body.pm-cols #side .grp-h:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+body.pm-cols #side .grp-h em { font: 400 var(--fs-1) var(--f-mono); }
+body.pm-cols #side .row.stylekey { margin-top: 0; padding-top: 0; border-top: 0; min-height: 28px; }
+
+/* Einfach: schmalere Spalten, damit das Bild mindestens ~900 px breit bleibt */
+body.pm-cols.easy-mode .main { grid-template-columns: 228px minmax(0, 1fr) 296px; }
+body.pm-cols.easy-mode .cl-note { display: none; }
+
+/* "Weitere Regler": gleiche Form wie die anderen Untertitel (Dreieck links) */
+body.pm-cols #side .more-t { min-height: 32px; padding: 0; gap: var(--sp-3); color: var(--ink); font: 600 var(--fs-2)/1.2 var(--f-body); }
+body.pm-cols #side .more-t::after { content: none; }
+body.pm-cols #side .more-t::before { content: ""; flex: none; width: 5px; height: 5px; margin: 0 2px 2px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--t-2) var(--ease-out); }
+body.pm-cols #side .more-t[aria-expanded="true"]::before { transform: rotate(45deg); }
+body.pm-cols #side .more-t em { font: 400 var(--fs-1) var(--f-mono); color: var(--ink2); }
+/* Die Karte der Medien heisst nicht noch einmal "Ebenen" (das ist das Panel darueber): Titel kommt aus data-pm-title */
+body.pm-cols #side .scard[data-card="media"][data-pm-title] .sc-name { font-size: 0; }
+body.pm-cols #side .scard[data-card="media"][data-pm-title] .sc-name::after { content: attr(data-pm-title); font: 700 var(--fs-3)/1.2 var(--f-body); }
+/* Objekt-Hinweis und Schritte: flach, nur Haarlinie */
+body.pm-cols #side .objnote { margin: 0; padding: var(--sp-4) 16px; border: 0; border-bottom: 1px solid var(--rule); background: var(--panel); box-shadow: none; }
+body.pm-cols #side .oe-steps { margin: 0; padding: var(--sp-4) 16px; border: 0; border-bottom: 1px solid var(--rule); }
+body.pm-cols #side .scard.rs-sel[data-card="style"] .sc-in, body.pm-cols #side .scard.rs-sel[data-card="easy"] .sc-in { padding-top: var(--sp-3); }
+body.pm-cols #panels, body.pm-cols #panels .lys-body { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
+
+/* Kopf des gewaehlten Bausteins: der Name steht in einer Zeile (notfalls mit Auslassungspunkten), die vier Knoepfe sind enger */
+body.pm-cols #side .scard.rs-sel[data-kind="fx"] > .sc-h { gap: var(--sp-2); padding-right: 10px; }
+body.pm-cols #side .scard[data-kind="fx"] .sc-name { overflow: hidden; overflow-wrap: normal; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+body.pm-cols #side .scard[data-kind="fx"] .sc-acts { gap: 0; }
+body.pm-cols #side .scard[data-kind="fx"] .sc-acts .btn { min-width: 24px; width: 24px; min-height: 28px; padding: 0; border-color: transparent; }
+body.pm-cols #side .scard[data-kind="fx"] .sc-acts .btn:hover { border-color: var(--rule-strong); }
+/* der Hinweis der Einfach-Karte steht ganz, auch zweizeilig */
+body.pm-cols #side .panel[data-panel="easy"] .hint { overflow: visible; text-overflow: clip; white-space: normal; }
+body.pm-cols #side .scard.rs-sel[data-kind="fx"] > .sc-h { padding: 0 8px 0 12px; gap: var(--sp-2); }
+body.pm-cols #side .scard.rs-sel[data-kind="fx"] .sc-lead .grip { display: none; }
+body.pm-cols #side .scard.rs-sel[data-kind="fx"] .sc-name, body.pm-cols #side .scard.rs-sel[data-kind="fx"][data-open="true"] .sc-name { font: 700 var(--fs-2)/1.2 var(--f-body); letter-spacing: -.01em; }
+body.pm-cols #side .scard[data-kind="fx"] .sc-acts .btn { min-width: 22px; width: 22px; }
