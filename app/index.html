@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Peppermoth</title>
+<meta name="description" content="Free, open source dither, halftone, ASCII and generative art studio. Runs in the browser, nothing is uploaded.">
+<script>/* Stufe 14 R3 (B1-17): Thema vor dem ersten Zeichnen setzen (gespeicherte Wahl, sonst System), damit es nicht hell aufblitzt; app.js ueberprueft es beim Start */
+(function () { try { var s = null; try { s = localStorage.getItem('dotlab.theme'); } catch (e) { /* ignore */ } var d = s === 'dark' || (s !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light'); } catch (e) { /* ignore */ } })();
+</script>
+<style id="pmSplashCss">
+/* Startbild (Freigabe R3). Farben: dieselben Werte wie die Tokens --paper, --ink, --red in style.css (ein Test vergleicht sie), hier als benannte Variablen an EINER Stelle, weil style.css erst spaeter laedt.
+   Mass (wie das native Startfenster der Exe): Motte 88 px breit (67 px hoch), Mittelpunkt 18 px ueber der Fenstermitte; Schriftzug 22 px Schrift, Zeilenhoehe 22 px, Oberkante 22 px unter der Motte; Punktzeile 3 px hoch, Oberkante 18 px unter dem Schriftzug. */
+:root { --pm-sp-paper: #efeae0; --pm-sp-ink: #141210; --pm-sp-acc: #ff3b1f; --pm-sp-ease: cubic-bezier(.2, 0, 0, 1); }
+:root[data-theme="dark"] { --pm-sp-paper: #121110; --pm-sp-ink: #efeae0; }
+html { background: var(--pm-sp-paper); }
+@font-face { font-family: "PM Splash"; font-weight: 700; font-style: normal; font-display: block; src: url("pm-display.woff2") format("woff2"), url("pm-display.ttf") format("truetype"); }
+#pmSplash { position: fixed; inset: 0; z-index: 2147482000; pointer-events: none; overflow: hidden; color: var(--pm-sp-ink); }
+#pmSplashVeil { position: absolute; inset: 0; background: var(--pm-sp-paper); transition: opacity 420ms var(--pm-sp-ease) 60ms; }
+#pmSplashMark { position: absolute; left: calc(50% - 44px); top: calc(50% - 51.5px); width: 88px; height: 67px; line-height: 0; transform-origin: 0 0; transition: transform 560ms var(--pm-sp-ease); }
+#pmSplashMark svg { display: block; width: 88px; height: 67px; }
+#pmSplashWord { position: absolute; left: 0; right: 0; top: calc(50% + 37.5px); height: 22px; display: flex; justify-content: center; }
+#pmSplashWord span { display: block; font: 700 22px/22px "PM Splash", "Segoe UI", system-ui, sans-serif; letter-spacing: -.045em; text-transform: uppercase; white-space: nowrap; transform-origin: 0 0; transition: transform 560ms var(--pm-sp-ease); }
+#pmSplashDots { position: absolute; left: 0; right: 0; top: calc(50% + 77.5px); height: 3px; display: flex; justify-content: center; gap: 4px; transition: opacity 160ms linear; }
+#pmSplashDots i { display: block; width: 3px; height: 3px; border-radius: 50%; background: var(--pm-sp-ink); opacity: .16; transform: scale(.66); transition: opacity 200ms linear, transform 200ms var(--pm-sp-ease); }
+#pmSplashDots i.on { opacity: 1; transform: none; }
+#pmSplashDots i.hd { background: var(--pm-sp-acc); }
+#pmSplash.go #pmSplashVeil { opacity: 0; }
+#pmSplash.go #pmSplashDots { opacity: 0; }
+#pmSplash.fade #pmSplashMark, #pmSplash.fade #pmSplashWord { opacity: 0; transition: opacity 220ms linear; }
+html.pm-rm #pmSplash * { transition-property: opacity !important; }
+html.pm-rm #pmSplash #pmSplashDots i { transform: none; }
+html.pm-landed .title { transition: none !important; }
+html[data-pm-splash="off"] #pmSplash { display: none; }
+</style>
+<noscript><style>#pmSplash { display: none; }</style></noscript>
+<script>/* Startbild (Freigabe R3): zaehlt echten Fortschritt (geladene Skripte, DOM, gesicherter Stand, Schriften, erstes Bild), meldet der Exe Thema und "bereit".
+   Ablauf: app.js ruft PMSplash.mark('state'|'fonts'|'frame') und danach PMSplash.ready(); errlog.js ruft PMSplash.fail(), wenn die Oberflaeche nicht startet. Ohne Startbild (?wp=1, ?nosplash=1) gilt dasselbe Bereit-Signal. */
+(function () {
+  var d = document, de = d.documentElement, w = window, N = 193, DOTS = 12;   /* N = Zahl der <script src> in index.html (tests/splash.test.js prueft sie) */
+  var bridge = null; try { bridge = w.chrome && w.chrome.webview ? w.chrome.webview : null; } catch (e) { /* ignore */ }
+  function post(m) { try { if (bridge) bridge.postMessage(m); } catch (e) { /* ignore */ } }
+  var lastTheme = '';
+  function theme() { var v = de.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; if (v !== lastTheme) { lastTheme = v; var ex = ''; try { ex = localStorage.getItem('dotlab.theme') || ''; } catch (e) { /* ignore */ } post({ cmd: 'theme', value: v, auto: ex !== 'dark' && ex !== 'light' }); } }   /* auto: folgt dem Windows-Thema (kein ausdruecklich gewaehltes): die Exe nimmt dann fuer ihr Startbild das aktuelle Windows-Thema statt des gemerkten */
+  theme(); try { new MutationObserver(theme).observe(de, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) { /* ignore */ }
+  var wp = /[?&]wp=1/.test(location.search), off = wp || /[?&]nosplash=1/.test(location.search), rm = false;
+  try { rm = localStorage.getItem('peppermoth.motion') === 'reduce' || !!(w.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { /* ignore */ }
+  if (off) de.setAttribute('data-pm-splash', 'off');
+  if (rm) de.classList.add('pm-rm');
+  var loaded = 0, ph = { dom: 0, state: 0, fonts: 0, frame: 0 }, S = { p: 0, done: false, failed: false }, shown = -1;
+  function el(i) { return d.getElementById(i); }
+  function draw() {
+    var p = S.done ? 1 : Math.min(.7, .7 * loaded / N) + .08 * ph.dom + .06 * ph.state + .08 * ph.fonts + .06 * ph.frame;
+    S.p = p; var row = el('pmSplashDots'); if (!row) return;
+    var n = Math.max(1, Math.round(p * DOTS)); if (n === shown) return; shown = n;
+    for (var i = 0, c = row.children; i < c.length; i++) c[i].className = i < n ? (i === n - 1 && n < DOTS ? 'on hd' : 'on') : '';
+  }
+  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (/\.js(\?|$)/.test(e.name)) loaded++; }); draw(); }).observe({ type: 'resource', buffered: true }); } catch (e) { /* ignore */ }
+  d.addEventListener('DOMContentLoaded', function () { ph.dom = 1; draw(); });
+  function mark(k) { ph[k] = 1; draw(); }
+  function drop() { var s = el('pmSplash'); if (s && s.parentNode) s.parentNode.removeChild(s); var c = el('intro'); if (c && S.done) c.parentNode.removeChild(c); }
+  function finish() {
+    de.classList.add('pm-landed'); if (d.body && !wp) d.body.classList.add('ready'); drop();
+    setTimeout(function () { de.classList.remove('pm-landed'); }, 120);
+  }
+  function go() {
+    var sp = el('pmSplash'); if (!sp) { finish(); return; }
+    var mk = el('pmSplashMark'), wd = el('pmSplashWord') && el('pmSplashWord').firstElementChild;
+    var tm = d.querySelector('#title .pm-head-mark'), tw = d.querySelector('#title .wordmark'), fly = !rm && mk && wd && tm && tw;
+    if (fly) {
+      var a = mk.getBoundingClientRect(), b = tm.getBoundingClientRect(), c = wd.getBoundingClientRect(), e = tw.getBoundingClientRect();
+      fly = a.width > 0 && c.width > 0 && b.width > 4 && e.width > 4 && b.right > 0 && e.right > 0 && b.left < w.innerWidth && e.left < w.innerWidth;
+      if (fly) {
+        mk.style.transform = 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px) scale(' + (b.width / a.width) + ')';
+        wd.style.transform = 'translate(' + (e.left - c.left) + 'px,' + (e.top - c.top) + 'px) scale(' + (e.width / c.width) + ')';
+        sp.className = 'go';
+        var fin = false, once = function () { if (fin) return; fin = true; finish(); };
+        wd.addEventListener('transitionend', function (ev) { if (ev.propertyName === 'transform') once(); });   /* erst wenn der Flug wirklich ankam (Bild kann unter Last spaeter beginnen); Zeitgeber nur als Netz */
+        setTimeout(once, 1200); return;
+      }
+    }
+    if (d.body && !wp) d.body.classList.add('ready');
+    sp.className = 'go fade'; setTimeout(finish, rm ? 240 : 260);
+  }
+  function ready() {
+    if (S.done || S.failed) return; S.done = true; draw();
+    w.__pmReady = true;
+    try { d.dispatchEvent(new Event('pm:ready', { bubbles: true })); } catch (e) { /* ignore */ }
+    post({ cmd: 'appReady' });
+    if (off || !el('pmSplash')) { finish(); return; }
+    setTimeout(go, 80);
+  }
+  function fail() { if (S.failed || S.done) return; S.failed = true; drop(); }
+  w.addEventListener('load', function () { setTimeout(function () { if (!S.done && !S.failed) { if (w.DotLab) ready(); else fail(); } }, 7000); });   /* nie ein ewiges Startbild */
+  w.PMSplash = { mark: mark, ready: ready, fail: fail, active: function () { return !off && !S.done && !S.failed && !!el('pmSplash'); }, progress: function () { return S.p; } };
+})();
+</script>
+<link rel="preload" href="pm-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20width%3D%2264%22%20height%3D%2264%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%223.09%202.4%2026.81%2020.44%22%20fill%3D%22%23141210%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Cpath%20d%3D%22M17.5%2013.72L22.55%2019.21L22.98%2020.22L23.11%2020.98L22.62%2020.98L22.14%2020.94L21.77%2021.03L21.52%2021.34L21.32%2021.8L21.05%2022.14L20.67%2022.24L20.2%2022.06L19.71%2021.7L19.26%2021.33L18.87%2021.11L18.55%2021.13L18.25%2021.35L17.93%2021.63L17.6%2021.79L17.25%2021.71L16.93%2021.38L16.65%2020.89L16.42%2020.41L16.19%2020.08L15.93%2019.96L15.63%2020L15.3%2020.09L15%2020.07L14.77%2019.85L14.65%2019.45L14.61%2018.94L14.61%2018.46L14.57%2018.09L14.45%2017.87L14.25%2017.76L14.05%2017.66L13.91%2017.47L13.96%2017.12ZM15.5%2013.72L10.45%2019.21L10.02%2020.22L9.89%2020.98L10.38%2020.98L10.86%2020.94L11.23%2021.03L11.48%2021.34L11.68%2021.8L11.95%2022.14L12.33%2022.24L12.8%2022.06L13.29%2021.7L13.74%2021.33L14.13%2021.11L14.45%2021.13L14.75%2021.35L15.07%2021.63L15.4%2021.79L15.75%2021.71L16.07%2021.38L16.35%2020.89L16.58%2020.41L16.81%2020.08L17.07%2019.96L17.37%2020L17.7%2020.09L18%2020.07L18.23%2019.85L18.35%2019.45L18.39%2018.94L18.39%2018.46L18.43%2018.09L18.55%2017.87L18.75%2017.76L18.95%2017.66L19.09%2017.47L19.04%2017.12ZM17.5%209.41L29.11%2012.59L29.24%2013.2L29.31%2013.82L28.99%2014.3L28.68%2014.78L28.19%2015.14L27.46%2015.34L26.73%2015.49L26.24%2015.75L26%2016.18L25.85%2016.69L25.57%2017.12L25.08%2017.32L24.42%2017.32L23.77%2017.26L23.26%2017.33L22.92%2017.62L22.66%2018.04L22.33%2018.39L21.88%2018.5L21.32%2018.35L20.77%2018.12L20.29%2018L19.9%2018.12L19.55%2018.4L19.17%2018.65L18.75%2018.68L18.31%2018.44L17.88%2018.07L17.49%2017.79L17.12%2017.74L16.73%2017.87L16.32%2018.01L15.94%2017.95L15.61%2017.65L15.34%2017.2L15.09%2016.77ZM15.5%209.41L3.89%2012.59L3.76%2013.2L3.69%2013.82L4.01%2014.3L4.32%2014.78L4.81%2015.14L5.54%2015.34L6.27%2015.49L6.76%2015.75L7%2016.18L7.15%2016.69L7.43%2017.12L7.92%2017.32L8.58%2017.32L9.23%2017.26L9.74%2017.33L10.08%2017.62L10.34%2018.04L10.67%2018.39L11.12%2018.5L11.68%2018.35L12.23%2018.12L12.71%2018L13.1%2018.12L13.45%2018.4L13.83%2018.65L14.25%2018.68L14.69%2018.44L15.12%2018.07L15.51%2017.79L15.88%2017.74L16.27%2017.87L16.68%2018.01L17.06%2017.95L17.39%2017.65L17.66%2017.2L17.91%2016.77Z%22%2F%3E%3Cpath%20d%3D%22M14.95%2010.2a1.55%203.1%200%201%200%203.1%200a1.55%203.1%200%201%200%20-3.1%200ZM14.8%2016.2a1.7%205.6%200%201%200%203.4%200a1.7%205.6%200%201%200%20-3.4%200Z%22%2F%3E%3Cpath%20d%3D%22M17.1%207.5Q18.21%204.1%2024.5%203.5M15.9%207.5Q14.79%204.1%208.5%203.5%22%20fill%3D%22none%22%20stroke%3D%22%23141210%22%20stroke-width%3D%221.25%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="palette.css">
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="kitui.css">
+<link rel="stylesheet" href="zonesui.css">
+<link rel="stylesheet" href="zonepaint.css">
+<link rel="stylesheet" href="stage.css">
+<link rel="stylesheet" href="make.css">
+<link rel="stylesheet" href="forces.css">
+<link rel="stylesheet" href="weather.css">
+<link rel="stylesheet" href="impulse.css">
+<link rel="stylesheet" href="showreel.css">
+<link rel="stylesheet" href="plakat.css">
+<link rel="stylesheet" href="objedit.css">
+<link rel="stylesheet" href="objeasy.css">
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="cutout.css">
+<link rel="stylesheet" href="curves.css">
+<link rel="stylesheet" href="fields.css">
+<link rel="stylesheet" href="customdot.css">
+<link rel="stylesheet" href="reactive.css">
+<link rel="stylesheet" href="flipbook.css">
+<link rel="stylesheet" href="recover.css">
+<link rel="stylesheet" href="looktext.css">
+<link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="status.css">
+<link rel="stylesheet" href="colorvar.css">
+<link rel="stylesheet" href="ctl.css">
+<link rel="stylesheet" href="ctl2.css">
+<link rel="stylesheet" href="help.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="tutorial.css">
+<link rel="stylesheet" href="update.css">
+<link rel="stylesheet" href="toolrail.css">
+<link rel="stylesheet" href="dock.css">
+<link rel="stylesheet" href="calm.css">
+</head>
+<body>
+<div id="pmSplash" aria-hidden="true">
+<div id="pmSplashVeil"></div>
+<span id="pmSplashMark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="3.09 2.4 26.81 20.44" fill="currentColor" aria-hidden="true" focusable="false"><mask id="pm-sp-mask" maskUnits="userSpaceOnUse" x="3.09" y="2.4" width="26.81" height="20.44"><rect x="3.09" y="2.4" width="26.81" height="20.44" fill="#fff"/><path d="M22.38 14.45a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0ZM21.27 16.16a0.45 0.45 0 1 0 0.9 0a0.45 0.45 0 1 0 -0.9 0ZM18.59 15.65a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0 -0.8 0ZM17.17 13.62a0.36 0.36 0 1 0 0.72 0a0.36 0.36 0 1 0 -0.72 0ZM25.18 14.79a0.34 0.34 0 1 0 0.68 0a0.34 0.34 0 1 0 -0.68 0ZM9.62 14.45a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0ZM10.83 16.16a0.45 0.45 0 1 0 0.9 0a0.45 0.45 0 1 0 -0.9 0ZM13.61 15.65a0.4 0.4 0 1 0 0.8 0a0.4 0.4 0 1 0 -0.8 0ZM15.11 13.62a0.36 0.36 0 1 0 0.72 0a0.36 0.36 0 1 0 -0.72 0ZM7.14 14.79a0.34 0.34 0 1 0 0.68 0a0.34 0.34 0 1 0 -0.68 0Z" fill="#000"/></mask><path d="M17.5 13.72L22.55 19.21L22.98 20.22L23.11 20.98L22.62 20.98L22.14 20.94L21.77 21.03L21.52 21.34L21.32 21.8L21.05 22.14L20.67 22.24L20.2 22.06L19.71 21.7L19.26 21.33L18.87 21.11L18.55 21.13L18.25 21.35L17.93 21.63L17.6 21.79L17.25 21.71L16.93 21.38L16.65 20.89L16.42 20.41L16.19 20.08L15.93 19.96L15.63 20L15.3 20.09L15 20.07L14.77 19.85L14.65 19.45L14.61 18.94L14.61 18.46L14.57 18.09L14.45 17.87L14.25 17.76L14.05 17.66L13.91 17.47L13.96 17.12ZM15.5 13.72L10.45 19.21L10.02 20.22L9.89 20.98L10.38 20.98L10.86 20.94L11.23 21.03L11.48 21.34L11.68 21.8L11.95 22.14L12.33 22.24L12.8 22.06L13.29 21.7L13.74 21.33L14.13 21.11L14.45 21.13L14.75 21.35L15.07 21.63L15.4 21.79L15.75 21.71L16.07 21.38L16.35 20.89L16.58 20.41L16.81 20.08L17.07 19.96L17.37 20L17.7 20.09L18 20.07L18.23 19.85L18.35 19.45L18.39 18.94L18.39 18.46L18.43 18.09L18.55 17.87L18.75 17.76L18.95 17.66L19.09 17.47L19.04 17.12ZM17.5 9.41L29.11 12.59L29.24 13.2L29.31 13.82L28.99 14.3L28.68 14.78L28.19 15.14L27.46 15.34L26.73 15.49L26.24 15.75L26 16.18L25.85 16.69L25.57 17.12L25.08 17.32L24.42 17.32L23.77 17.26L23.26 17.33L22.92 17.62L22.66 18.04L22.33 18.39L21.88 18.5L21.32 18.35L20.77 18.12L20.29 18L19.9 18.12L19.55 18.4L19.17 18.65L18.75 18.68L18.31 18.44L17.88 18.07L17.49 17.79L17.12 17.74L16.73 17.87L16.32 18.01L15.94 17.95L15.61 17.65L15.34 17.2L15.09 16.77ZM15.5 9.41L3.89 12.59L3.76 13.2L3.69 13.82L4.01 14.3L4.32 14.78L4.81 15.14L5.54 15.34L6.27 15.49L6.76 15.75L7 16.18L7.15 16.69L7.43 17.12L7.92 17.32L8.58 17.32L9.23 17.26L9.74 17.33L10.08 17.62L10.34 18.04L10.67 18.39L11.12 18.5L11.68 18.35L12.23 18.12L12.71 18L13.1 18.12L13.45 18.4L13.83 18.65L14.25 18.68L14.69 18.44L15.12 18.07L15.51 17.79L15.88 17.74L16.27 17.87L16.68 18.01L17.06 17.95L17.39 17.65L17.66 17.2L17.91 16.77Z" mask="url(#pm-sp-mask)"/><path d="M15 7.5a1.5 0.8 0 1 0 3 0a1.5 0.8 0 1 0 -3 0ZM15.15 9.7a1.35 2.1 0 1 0 2.7 0a1.35 2.1 0 1 0 -2.7 0ZM15.7 14a0.8 2.9 0 1 0 1.6 0a0.8 2.9 0 1 0 -1.6 0ZM14.6 17.3a1.9 3.3 0 1 0 3.8 0a1.9 3.3 0 1 0 -3.8 0Z"/><path d="M17.1 7.5Q18.21 4.1 24.5 3.5M15.9 7.5Q14.79 4.1 8.5 3.5" fill="none" stroke="currentColor" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<div id="pmSplashWord"><span>Peppermoth</span></div>
+<div id="pmSplashDots"><i class="on hd"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<script>/* Freigabe R4: erstes gezeichnetes Bild des Web-Startbilds: die Exe nimmt ihr natives Startbild weg (Bruecke: splashPaint); ohne Exe passiert nichts */(function () { try { var b = window.chrome && window.chrome.webview; if (!b) return; requestAnimationFrame(function () { requestAnimationFrame(function () { try { b.postMessage({ cmd: 'splashPaint' }); } catch (e) { /* ignore */ } }); }); } catch (e) { /* ignore */ } })();</script>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<i class="reg tl" aria-hidden="true"></i><i class="reg tr" aria-hidden="true"></i><i class="reg bl" aria-hidden="true"></i><i class="reg br" aria-hidden="true"></i>
+<div class="cursor" id="cursor" aria-hidden="true"><i class="c-ring"><b class="c-label"></b></i><i class="c-dot"></i></div>
+<canvas id="intro" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header class="top">
+    <h1 class="title" id="title" aria-label="Peppermoth">
+      <span class="t1 wordmark">Peppermoth</span>
+    </h1>
+    <svg class="badge" viewBox="0 0 100 100" aria-hidden="true">
+      <defs><path id="circ" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
+      <text><textPath href="#circ">DITHER · HALFTONE · ASCII · FLUID · </textPath></text>
+      <circle cx="50" cy="50" r="9"/>
+    </svg>
+    <div class="modesw" id="modeSw" role="group" aria-label="Arbeitsbereich" data-i18n-aria>
+      <button type="button" data-mode="easy" aria-pressed="false" title="Einfach: Bild, Stil, vier Regler (Umschalt+Tab)" data-i18n-title><b data-i18n>Einfach</b><small data-i18n>Kurz</small></button>
+      <button type="button" data-mode="studio" aria-pressed="true" title="Studio: Regler & Karten (Umschalt+Tab)" data-i18n-title><b data-i18n>Studio</b><small data-i18n>Regler</small></button>
+      <button type="button" data-mode="lab" aria-pressed="false" title="Labor: Knoten frei verbinden (Umschalt+Tab)" data-i18n-title><b data-i18n>Labor</b><small data-i18n>Knoten</small></button>
+      <i class="ms-ink" aria-hidden="true"></i>
+    </div>
+    <div class="actions" role="toolbar" aria-label="Aktionen" data-i18n-aria>
+      <button class="btn icon" id="btnUndo" type="button" title="Rückgängig (Strg+Z)" data-i18n-title aria-label="Rückgängig" data-i18n-aria disabled><span><i data-icon="undo"></i></span></button>
+      <button class="btn icon" id="btnRedo" type="button" title="Wiederholen (Strg+Y)" data-i18n-title aria-label="Wiederholen" data-i18n-aria disabled><span><i data-icon="redo"></i></span></button>
+      <i class="act-sep" aria-hidden="true"></i>
+      <button class="btn" id="btnOpen" type="button" title="Datei öffnen (Strg+O)" data-i18n-title><span data-i18n>Öffnen</span></button>
+      <div class="filemenu"><button class="btn" id="btnFile" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenu" title="Projekt und Fehlerprotokoll" data-i18n-title><span data-i18n>Datei<i data-icon="chevron" data-size="12"></i></span></button>
+        <div class="fm-pop" id="fileMenu" role="menu" aria-label="Datei" data-i18n-aria hidden></div></div>
+      <button class="btn" id="btnLib" type="button" aria-haspopup="dialog" title="Stil-Bibliothek: Looks, Rezepte, Voreinstellungen" data-i18n-title><span data-i18n>Bibliothek</span></button>
+      <div class="morewrap"><button class="btn" id="btnMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu" title="Zufall, Varianten, Hell/Dunkel, Hilfe" data-i18n-title><span data-i18n>Mehr<i data-icon="chevron" data-size="12"></i></span></button>
+        <div class="more-pop" id="moreMenu" role="group" aria-label="Mehr" data-i18n-aria hidden>
+          <div class="rndmenu"><button class="btn" id="btnRandom" type="button" data-key="R" title="Alles zufällig (R)" data-i18n-title><span data-i18n>Zufall</span></button>
+            <button class="btn" id="btnLocks" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="rndMenu" title="Zufall: Gruppen sperren, damit sie beim Würfeln bleiben" data-i18n-title><span><span class="l-full" data-i18n>Sperren</span><span class="l-short" data-i18n>Zufall</span><i data-icon="chevron" data-size="12"></i></span></button>
+            <div class="fm-pop rnd-pop" id="rndMenu" role="group" aria-label="Zufall: Gruppen sperren" data-i18n-aria hidden></div></div>
+          <button class="btn" id="btnVar" type="button" data-key="G" title="9 Varianten zum Auswählen (G)" data-i18n-title><span data-i18n>Varianten</span></button>
+          <button class="btn" id="btnTheme" type="button" aria-pressed="false" aria-label="Hell oder Dunkel" data-i18n-aria title="Hell / Dunkel" data-i18n-title><span><i data-icon="contrast"></i><span class="lbl-m" data-i18n>Hell / Dunkel</span></span></button>
+          <button class="btn" id="btnLang" type="button" title="Sprache wechseln: Deutsch oder English" data-i18n-title><span><span class="l-full">Sprache: Deutsch / English</span><span class="l-short">DE / EN</span></span></button>
+          <button class="btn" id="btnSettings" type="button" data-key="Strg+," aria-haspopup="dialog" title="Sprache, Darstellung, Klänge und mehr (Strg+Komma)" data-i18n-title><span data-i18n>Einstellungen</span></button>
+          <button class="btn" id="btnHelp" type="button" data-key="?" aria-haspopup="dialog" title="Hilfe und Tastenkürzel (? oder F1)" data-i18n-title><span data-i18n>Hilfe</span></button>
+        </div></div>
+      <button class="btn primary" id="btnExport" type="button" title="Bild, Video oder Datei exportieren (Strg+S)" data-i18n-title><span data-i18n>Exportieren</span></button>
+    </div>
+  </header>
+  <div class="marquee" aria-hidden="true"><div class="track"></div></div>
+
+  <main class="main">
+    <section class="lab" id="lab" tabindex="-1" aria-label="Knoten-Labor" data-i18n-aria hidden>
+      <div class="lab-tools" id="labTools" role="toolbar" aria-label="Labor-Werkzeuge" data-i18n-aria></div>
+      <div class="lab-area" id="labArea"><canvas id="labWires" aria-hidden="true"></canvas><div class="lab-nodes" id="labNodes"></div>
+</div>
+    </section>
+    <aside class="side" id="side" aria-label="Einstellungen" data-i18n-aria>
+      <button class="sheet-handle" id="sheetHandle" type="button" aria-expanded="false"><span data-i18n>Einstellungen</span></button>
+      <div class="panels" id="panels"></div>
+    </aside>
+    <section class="work">
+      <div class="stagerow" id="stagerow">
+      <div class="stage" id="stage" aria-label="Vorschau" data-i18n-aria data-tool="hand">
+        <div id="viewport"><canvas id="out"></canvas><div id="lbox" class="lbox" hidden><b class="lbl"></b><i class="h nw"></i><i class="h ne"></i><i class="h sw"></i><i class="h se"></i><i class="h rot"></i></div></div>
+        <div id="splitLine" hidden><i></i><b class="sl-a" data-i18n>VORHER</b><b class="sl-b" data-i18n>NACHHER</b></div>
+        <div class="hud stage-ui" id="hud" role="group" aria-live="off" aria-label="Status" data-i18n-aria></div>
+        <div class="toolbar stage-ui" role="toolbar" aria-label="Ansicht" data-i18n-aria>
+          <button type="button" id="btnPlay" class="tb" title="Abspielen / Pause (Leertaste)" data-i18n-title aria-pressed="true" aria-label="Abspielen oder Pause" data-i18n-aria><i data-icon="pause"></i></button>
+          <span class="tl" id="tlWrap" hidden><input type="range" id="timeline" min="0" max="1000" value="0" aria-label="Video-Position" data-i18n-aria><em id="tlTime">0:00</em></span>
+          <i class="sep"></i>
+          <button type="button" class="tb" data-tool="hand" title="Verschieben (H)" data-i18n-title aria-pressed="true" aria-label="Verschieben" data-i18n-aria><i data-icon="hand"></i></button>
+          <button type="button" class="tb" data-tool="layer" title="Ebenen bewegen, skalieren, drehen (V)" data-i18n-title aria-pressed="false" aria-label="Ebenen bewegen" data-i18n-aria><i data-icon="select"></i></button>
+          <button type="button" class="tb" id="btnLayers" title="Ebenenleiste ein- oder ausklappen" data-i18n-title aria-pressed="true" aria-label="Ebenenleiste" data-i18n-aria><i data-icon="layers"></i></button>
+          <span class="tb-more" id="tbMoreWrap"><button type="button" class="tb wide" id="btnToolsMore" aria-haspopup="true" aria-expanded="false" aria-controls="tbPop" title="Weitere Werkzeuge: Pinsel, Linse, Pipette, Zone, Kraft, Keyframes, Fadenkreuz" data-i18n-title><span data-i18n>Werkzeuge</span><i data-icon="chevron" data-size="12"></i></button>
+          <span class="tb-pop" id="tbPop" role="group" aria-label="Weitere Werkzeuge" data-i18n-aria hidden>
+            <button type="button" class="tb" data-tool="fluid" title="Fluid-Pinsel (L)" data-i18n-title aria-pressed="false" aria-label="Fluid-Pinsel" data-i18n-aria><i data-icon="fluid"></i></button>
+            <button type="button" class="tb" data-tool="lens" title="Cursor-Linse (K)" data-i18n-title aria-pressed="false" aria-label="Cursor-Linse" data-i18n-aria><i data-icon="lens"></i></button>
+            <button type="button" class="tb" data-tool="pick" title="Pipette: Farbe in die Palette (P)" data-i18n-title aria-pressed="false" aria-label="Pipette" data-i18n-aria><i data-icon="pick"></i></button>
+            <button type="button" class="tb lab-only" data-tool="draw" title="Zeichnen für den Zeichnen-Knoten (D)" data-i18n-title aria-pressed="false" aria-label="Zeichnen" data-i18n-aria><i data-icon="draw"></i></button>
+            <button type="button" class="tb" data-tool="zonepaint" title="Zone malen (Z)" data-i18n-title aria-pressed="false" aria-label="Zone malen" data-i18n-aria><i data-icon="zone"></i></button>
+            <button type="button" class="tb" data-tool="force" title="Kraft setzen: Pfeil ziehen oder Punkt setzen (W)" data-i18n-title aria-pressed="false" aria-label="Kraft setzen" data-i18n-aria><i data-icon="force"></i></button>
+            <button type="button" class="tb" id="btnKeys" title="Keyframe-Zeitleiste (T)" data-i18n-title aria-pressed="false" aria-label="Keyframe-Zeitleiste" data-i18n-aria><i data-icon="key"></i></button>
+            <button type="button" class="tb" id="btnProbe" title="Fadenkreuz & Lupe (I)" data-i18n-title aria-pressed="true" aria-label="Fadenkreuz und Lupe" data-i18n-aria><i data-icon="probe"></i></button>
+          </span></span>
+          <i class="sep"></i>
+          <button type="button" class="tb" id="btnZoomOut" title="Verkleinern (−)" data-i18n-title>−</button>
+          <button type="button" class="tb wide" id="btnFit" title="Einpassen (F, Doppelklick)" data-i18n-title><span id="zoomVal">100%</span></button>
+          <button type="button" class="tb" id="btnZoomIn" title="Vergrößern (+)" data-i18n-title>+</button>
+          <i class="sep"></i>
+          <button type="button" class="tb" id="btnSnap" title="Stand merken: Schnappschuss, später vergleichen (Esc blendet die Leiste aus)" data-i18n-title aria-label="Stand merken" data-i18n-aria aria-pressed="false"><i data-icon="snapshot"></i></button>
+          <button type="button" class="tb" id="btnSplit" title="Vorher / Nachher (B)" data-i18n-title aria-pressed="false" aria-label="Vorher oder Nachher" data-i18n-aria><i data-icon="split"></i></button>
+        </div>
+        <div class="xhair" id="xhair" hidden aria-hidden="true"><i class="xh-h"></i><i class="xh-v"></i></div>
+        <div class="probe" id="probe" hidden aria-hidden="true"><canvas id="loupe" width="132" height="132"></canvas>
+          <div class="pr-t"><b id="prXY">X 0000  Y 0000</b><span><i id="prSw"></i><em id="prHex">#000000</em><em id="prLum">L 0%</em></span></div></div>
+        <div class="drop" id="drop"><div id="dropZones"><div><b data-i18n>Quelle</b><small data-i18n>ersetzt das Bild</small></div><div><b data-i18n>Ebene</b><small data-i18n>liegt obenauf</small></div><div><b data-i18n="Hintergrund">Hinter&shy;grund</b><small data-i18n>scheint durch den Stil</small></div></div></div>
+        <div class="busy" id="busy" hidden><i></i><span id="busyText">…</span><button type="button" class="btn small ghost" id="busyCancel" hidden data-i18n>Abbrechen</button></div>
+      </div>
+      </div>
+      <div class="impbar" id="impBar" role="toolbar" aria-label="Impulse" data-i18n-aria hidden></div><!-- Stufe 10 A: leerer Container fuer Block C (Impuls-Leiste, impulseui.js) -->
+      <div class="snapbar" id="snapbar" role="region" aria-label="Schnappschüsse" data-i18n-aria></div>
+      <aside class="insp" id="insp" aria-label="Knoten-Einstellungen" data-i18n-aria hidden></aside>
+    </section>
+  </main>
+</div>
+
+<canvas id="wipe" class="wipe" aria-hidden="true" hidden></canvas>
+<div class="modpop" id="modPop" role="dialog" aria-label="Modulation" data-i18n-aria hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<video id="vid" playsinline muted loop hidden crossorigin="anonymous"></video>
+<input type="file" id="file" accept="image/*,video/*" hidden>
+<input type="file" id="projFile" accept=".dotlab" hidden>
+<input type="file" id="batchFile" accept="image/*" multiple hidden>
+<input type="file" id="palFile" accept="application/json,.json" hidden>
+<input type="file" id="presetFile" accept="application/json,.json" hidden>
+<input type="file" id="audioFile" accept="audio/*" hidden>
+<input type="file" id="logoFile" accept="image/*" hidden>
+<input type="file" id="mediaFile" multiple hidden>
+<input type="file" id="lutFile" accept=".cube" hidden>
+<script src="lang/en.js"></script>
+<script src="lang/en-g1.js"></script>
+<script src="lang/en-g2.js"></script>
+<script src="lang/en-g3.js"></script>
+<script src="lang/en-g4.js"></script>
+<script src="lang/en-g5.js"></script>
+<script src="lang/en-g6.js"></script>
+<script src="lang/en-g7.js"></script>
+<script src="lang/en-g8.js"></script>
+<script src="i18n.js"></script>
+<script src="errlog.js"></script>
+<script src="icons.js"></script>
+<script src="viewmip.js"></script>
+<script src="dither-core.js"></script>
+<script src="fonts.js"></script>
+<script src="data.js"></script>
+<script src="schema.js"></script>
+<script src="palette.js"></script>
+<script src="libfam.js"></script>
+<script src="library.js"></script>
+<script src="numedit.js"></script>
+<script src="flipbook.js"></script>
+<script src="palettes.js"></script>
+<script src="randomize.js"></script>
+<script src="kit.js"></script>
+<script src="kitui.js"></script>
+<script src="snapshots.js"></script>
+<script src="fxgroups.js"></script>
+<script src="makeattr.js"></script>
+<script src="shaders.js"></script>
+<script src="shaders2.js"></script>
+<script src="shaders3.js"></script>
+<script src="shaders4.js"></script>
+<script src="separation.js"></script>
+<script src="strokes.js"></script>
+<script src="linegen.js"></script>
+<script src="wellen.js"></script>
+<script src="grow.js"></script>
+<script src="forces.js"></script>
+<script src="particles.js"></script>
+<script src="weather.js"></script>
+<script src="impulse.js"></script>
+<script src="makereact.js"></script>
+<script src="makers.js"></script>
+<script src="makeflora.js"></script>
+<script src="makepat.js"></script>
+<script src="makeloop.js"></script>
+<script src="makestreet.js"></script>
+<script src="makeeye.js"></script>
+<script src="maketree.js"></script>
+<script src="makecity.js"></script>
+<script src="makefire.js"></script>
+<script src="makecandle.js"></script>
+<script src="makeglobe.js"></script>
+<script src="makelight.js"></script>
+<script src="makemoth.js"></script>
+<script src="makefw.js"></script>
+<script src="makesparkler.js"></script>
+<script src="makeclock.js"></script>
+<script src="makerain.js"></script>
+<script src="makecamp.js"></script>
+<script src="makeland.js"></script>
+<script src="makepier.js"></script>
+<script src="makehill.js"></script>
+<script src="makegarden.js"></script>
+<script src="makemarket.js"></script>
+<script src="makevillage.js"></script>
+<script src="makenewyear.js"></script>
+<script src="makesrc.js"></script>
+<script src="makehand.js"></script>
+<script src="makescene.js"></script>
+<script src="makescene10.js"></script>
+<script src="makescene16.js"></script>
+<script src="makescene17.js"></script>
+<script src="makescene18.js"></script>
+<script src="makescene19.js"></script>
+<script src="makescene20.js"></script>
+<script src="makexmaseve.js"></script>
+<script src="makesleigh.js"></script>
+<script src="makewreath.js"></script>
+<script src="makescene21.js"></script>
+<script src="maketrain.js"></script>
+<script src="makeshop.js"></script>
+<script src="makecabin.js"></script>
+<script src="makescene22.js"></script>
+<script src="makemothfig.js"></script>
+<script src="makesnowcount.js"></script>
+<script src="makescene23.js"></script>
+<script src="makestory.js"></script>
+<script src="makemothlights.js"></script>
+<script src="makemoonmoth.js"></script>
+<script src="makegiftmoth.js"></script>
+<script src="makenewyearmoth.js"></script>
+<script src="makecandlemoth.js"></script>
+<script src="maketreemoth.js"></script>
+<script src="makescene24.js"></script>
+<script src="glyphs.js"></script>
+<script src="linie.js"></script>
+<script src="material.js"></script>
+<script src="texts.js"></script>
+<script src="layout.js"></script>
+<script src="kitlooks.js"></script>
+<script src="stl-linie.js"></script>
+<script src="stl-retro.js"></script>
+<script src="stl-bau.js"></script>
+<script src="stl-plakat.js"></script>
+<script src="stl-dunkel.js"></script>
+<script src="stile.js"></script>
+<script src="media.js"></script>
+<script src="gpucaps.js"></script>
+<script src="engine.js"></script>
+<script src="makeattrgl.js"></script>
+<script src="forcesgl.js"></script>
+<script src="contourflow.js"></script>
+<script src="masks.js"></script>
+<script src="objects.js"></script>
+<script src="zones.js"></script>
+<script src="zonesui.js"></script>
+<script src="zonepaint.js"></script>
+<script src="stage.js"></script>
+<script src="objedit.js"></script>
+<script src="objdeco.js"></script>
+<script src="objmatch.js"></script>
+<script src="objeasy.js"></script>
+<script src="depth.js"></script>
+<script src="fields.js"></script>
+<script src="customdot.js"></script>
+<script src="reactive.js"></script>
+<script src="curves.js"></script>
+<script src="stylefade.js"></script>
+<script src="print.js"></script>
+<script src="svgmore.js"></script>
+<script src="graph.js"></script>
+<script src="chain.js"></script>
+<script src="easy.js"></script>
+<script src="stack.js"></script>
+<script src="recipes.js"></script>
+<script src="lab.js"></script>
+<script src="cutops.js"></script>
+<script src="cutout.js"></script>
+<script src="cutedit.js"></script>
+<script src="gif.js"></script>
+<script src="webm.js"></script>
+<script src="videoexport.js"></script>
+<script src="geo.js"></script>
+<script src="status.js"></script>
+<script src="uiaccent.js"></script>
+<script src="colorvar.js"></script>
+<script src="forcesui.js"></script>
+<script src="weatherui.js"></script>
+<script src="impulseui.js"></script>
+<script src="showreel.js"></script>
+<script src="plakat.js"></script>
+<script src="ornzone.js"></script>
+<script src="fxpre.js"></script>
+<script src="wear.js"></script>
+<script src="mixn.js"></script>
+<script src="mixer.js"></script>
+<script src="mixui.js"></script>
+<script src="fxstart.js"></script>
+<script src="reset.js"></script>
+<script src="autotone.js"></script>
+<script src="undostrip.js"></script>
+<script src="uiscale.js"></script>
+<script src="alphaexp.js"></script>
+<script src="screencap.js"></script>
+<script src="recover.js"></script>
+<script src="looktext.js"></script>
+<script src="stylethumb.js"></script>
+<script src="addprev.js"></script>
+<script src="emptyviz.js"></script>
+<script src="brand.js"></script>
+<script src="hints.js"></script>
+<script src="ctlstrip.js"></script>
+<script src="ctlxy.js"></script>
+<script src="ctlhist.js"></script>
+<script src="ctlbind.js"></script>
+<script src="ctlhandles.js"></script>
+<script src="ctltext.js"></script>
+<script src="ctlmix.js"></script>
+<script src="help.js"></script>
+<script src="settings.js"></script>
+<script src="sfx.js"></script>
+<script src="sfxwire.js"></script>
+<script src="tutorial.js"></script>
+<script src="update.js"></script>
+<script src="calm.js"></script>
+<script src="original.js"></script>
+<script src="toolrail.js"></script>
+<script src="dock.js"></script>
+<script src="app.js"></script>
+<script src="mobile.js"></script>
+<script src="scenelink.js"></script>
+</body>
+</html>
