@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Peppermoth</AssemblyName>
+    <RootNamespace>DotLab</RootNamespace>
+    <!-- file metadata shown in Explorer -->
+    <Product>Peppermoth</Product>
+    <AssemblyTitle>Peppermoth</AssemblyTitle>
+    <Description>Peppermoth - Dither, Halbton und ASCII fuer Bild und Bewegung (Windows-Fassung mit Live-Hintergrund)</Description>
+    <Company>clean09</Company>
+    <Copyright>Copyright (c) 2026 clean09, MIT License</Copyright>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowedReferenceRelatedFileExtensions>.allowedextension</AllowedReferenceRelatedFileExtensions>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Stufe 16 U: einzige Quelle fuer die Programmversion (Exe-Eigenschaften, Updater.CurrentVersion, Manifest-Vergleich) -->
+    <Version>1.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- Freigabe R2: Test-Schalter der Exe (Umgebungsvariablen, Schalter dump-ui) gibt es nur mit -p:TestHooks=true; die ausgelieferte Exe wird ohne gebaut -->
+    <DefineConstants Condition="'$(TestHooks)'=='true'">$(DefineConstants);TESTHOOKS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- das Setup-Projekt (desktop/setup) ist ein eigenes Projekt -->
+    <Compile Remove="setup\**" />
+    <EmbeddedResource Remove="setup\**" />
+    <None Remove="setup\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- web files are copied next to the exe in .\web -->
+    <Content Include="..\index.html;..\i18n.js;..\errlog.js;..\icons.js;..\viewmip.js;..\style.css;..\app.js;..\dither-core.js;..\data.js;..\schema.js;..\palette.js;..\palette.css;..\libfam.js;..\library.js;..\library.css;..\flipbook.js;..\flipbook.css;..\palettes.js;..\randomize.js;..\kit.js;..\kitui.js;..\kitui.css;..\snapshots.js;..\fxgroups.js;..\shaders.js;..\shaders2.js;..\shaders3.js;..\shaders4.js;..\strokes.js;..\graph.js;..\chain.js;..\easy.js;..\stack.js;..\recipes.js;..\lab.js;..\lab.css;..\cutout.css;..\cutops.js;..\cutout.js;..\cutedit.js;..\media.js;..\gpucaps.js;..\engine.js;..\masks.js;..\objects.js;..\zones.js;..\zonesui.js;..\zonesui.css;..\depth.js;..\fields.js;..\curves.js;..\curves.css;..\fields.css;..\customdot.js;..\customdot.css;..\reactive.js;..\reactive.css;..\stylefade.js;..\print.js;..\svgmore.js;..\separation.js;..\gif.js;..\webm.js;..\videoexport.js;..\geo.js;..\linegen.js;..\wellen.js;..\grow.js;..\makers.js;..\makeflora.js;..\makepat.js;..\makesrc.js;..\makehand.js;..\makescene.js;..\makescene10.js;..\makescene16.js;..\makescene17.js;..\makescene18.js;..\makescene19.js;..\makescene20.js;..\makexmaseve.js;..\makesleigh.js;..\makewreath.js;..\makescene21.js;..\maketrain.js;..\makeshop.js;..\makecabin.js;..\makescene22.js;..\makemothfig.js;..\makesnowcount.js;..\makemothlights.js;..\makescene23.js;..\makestory.js;..\makemoonmoth.js;..\makegiftmoth.js;..\makenewyearmoth.js;..\makecandlemoth.js;..\maketreemoth.js;..\makescene24.js;..\makefw.js;..\makesparkler.js;..\makeclock.js;..\makerain.js;..\makecamp.js;..\makeland.js;..\makepier.js;..\makehill.js;..\makegarden.js;..\makemarket.js;..\makevillage.js;..\makenewyear.js;..\makefire.js;..\makecandle.js;..\makeglobe.js;..\makelight.js;..\makemoth.js;..\makeloop.js;..\makestreet.js;..\makeeye.js;..\maketree.js;..\makecity.js;..\forces.js;..\forcesgl.js;..\forcesui.js;..\forces.css;..\makeattr.js;..\makeattrgl.js;..\make.css;..\particles.js;..\weather.js;..\weatherui.js;..\weather.css;..\impulse.js;..\makereact.js;..\contourflow.js;..\impulseui.js;..\impulse.css;..\glyphs.js;..\linie.js;..\material.js;..\texts.js;..\layout.js;..\kitlooks.js;..\stl-linie.js;..\stl-retro.js;..\stl-bau.js;..\stl-plakat.js;..\stl-dunkel.js;..\stile.js;..\numedit.js;..\status.js;..\uiaccent.js;..\colorvar.js;..\colorvar.css;..\calm.css;..\calm.js;..\help.css;..\help.js;..\settings.css;..\settings.js;..\tutorial.css;..\tutorial.js;..\update.css;..\update.js;..\sfx.js;..\sfxwire.js;..\ctl.css;..\ctl2.css;..\ctlstrip.js;..\ctlxy.js;..\ctlhist.js;..\ctlbind.js;..\ctlhandles.js;..\ctltext.js;..\ctlmix.js;..\mixn.js;..\status.css;..\stage.js;..\stage.css;..\objedit.js;..\objedit.css;..\objdeco.js;..\objmatch.js;..\objeasy.js;..\objeasy.css;..\zonepaint.js;..\zonepaint.css;..\showreel.js;..\showreel.css;..\plakat.js;..\plakat.css;..\ornzone.js;..\fxpre.js;..\wear.js;..\mixer.js;..\mixui.js;..\fxstart.js;..\reset.js;..\autotone.js;..\undostrip.js;..\uiscale.js;..\alphaexp.js;..\screencap.js;..\recover.js;..\looktext.js;..\hints.js;..\emptyviz.js;..\brand.js;..\addprev.js;..\stylethumb.js;..\recover.css;..\looktext.css;..\mobile.js;..\scenelink.js;..\fonts.js;..\pm-display.woff2;..\pm-display.ttf;..\pm-mono.woff2;..\pm-mono.ttf;..\pm-mono-bold.woff2;..\pm-mono-bold.ttf;..\pm-pixel.woff2;..\pm-pixel.ttf;..\original.js;..\toolrail.js;..\toolrail.css;..\dock.js;..\dock.css;..\mobile.css" Link="web\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Sprachdateien: Unterordner web\lang bleibt erhalten (Stufe 15 A) -->
+    <Content Include="..\lang\en.js" Link="web\lang\en.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\lang\en-g1.js" Link="web\lang\en-g1.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\lang\en-g2.js" Link="web\lang\en-g2.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\lang\en-g3.js" Link="web\lang\en-g3.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\lang\en-g4.js" Link="web\lang\en-g4.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\lang\en-g5.js" Link="web\lang\en-g5.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\lang\en-g6.js" Link="web\lang\en-g6.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\lang\en-g7.js" Link="web\lang\en-g7.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\lang\en-g8.js" Link="web\lang\en-g8.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
