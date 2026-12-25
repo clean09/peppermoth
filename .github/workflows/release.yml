@@ -1,0 +1,38 @@
+name: Windows release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Build
+        shell: bash
+        run: |
+          out=Peppermoth-${GITHUB_REF_NAME}-win-x64
+          dotnet publish app/desktop/DotLab.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -o "$out"
+          mkdir "$out/licenses"
+          cp LICENSE "$out/licenses/Peppermoth-LICENSE.txt"
+          wv=$(ls -d ~/.nuget/packages/microsoft.web.webview2/*/ | head -1)
+          cp "$wv/LICENSE.txt" "$out/licenses/WebView2-LICENSE.txt"
+          cp "$wv/NOTICE.txt" "$out/licenses/WebView2-NOTICE.txt"
+          for p in microsoft.netcore.app microsoft.windowsdesktop.app; do
+            d=$(ls -d ~/.nuget/packages/$p.runtime.win-x64/*/ | head -1)
+            for f in LICENSE LICENSE.TXT THIRD-PARTY-NOTICES.TXT; do
+              if [ -f "$d/$f" ]; then cp "$d/$f" "$out/licenses/$p-${f%.*}.txt"; fi
+            done
+          done
+          ls "$out/licenses"
+          7z a "$out.zip" "$out"
+          sha256sum "$out.zip" > SHA256SUMS.txt
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" Peppermoth-*.zip SHA256SUMS.txt --title "Peppermoth ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
