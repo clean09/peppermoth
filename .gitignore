@@ -1,0 +1,8 @@
+node_modules/
+bin/
+obj/
+publish/
+*.pdb
+.vs/
+.vscode/
+.claude/

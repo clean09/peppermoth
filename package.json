@@ -1,0 +1,13 @@
+{
+  "name": "peppermoth",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Free dither, halftone, ASCII and generative art studio for the browser and Windows",
+  "license": "MIT",
+  "repository": "github:clean09/peppermoth",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node app/tools/serve.js",
+    "test": "node app/tools/runtests.js"
+  }
+}
